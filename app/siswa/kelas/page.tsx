@@ -17,6 +17,7 @@ interface KelasSiswa {
   id: string;
   judul: string;
   deskripsi: string | null;
+  rombelId: string;
   kodeKelas: string;
   jumlahSiswa: number;
   aktivitasTerbaru: AktivitasRingkas[];
@@ -261,6 +262,7 @@ export default function HalamanKelasSiswa() {
                     )}
 
                     <div style={styles.cardMeta}>
+                      <span style={styles.metaChip}>Kelas Rombel</span>
                       <span style={styles.metaChip}>👥 {kelas.jumlahSiswa} siswa</span>
                     </div>
 

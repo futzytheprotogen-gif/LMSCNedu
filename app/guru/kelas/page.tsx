@@ -25,6 +25,7 @@ interface KelasGuruRingkas {
   id: string;
   judul: string;
   deskripsi: string | null;
+  rombelId: string;
   jumlahSiswa: number;
   mapel: MapelRingkas[];
 }
@@ -305,6 +306,7 @@ export default function HalamanKelasGuru() {
 
                 {/* MAPEL */}
                 <div style={estilo.mapelContainer}>
+                  <span style={estilo.chipJenisKelas}>Kelas Rombel</span>
                   {kelas.mapel.slice(0, 3).map((mapel) => (
                     <span
                       key={mapel.id}
@@ -590,6 +592,15 @@ const estilo = {
     fontWeight: 700,
     color: WARNA.primaryDark,
     backgroundColor: WARNA.primarySoft,
+    borderRadius: "6px",
+    padding: "5px 8px",
+  },
+
+  chipJenisKelas: {
+    fontSize: "10px",
+    fontWeight: 700,
+    color: WARNA.secondary,
+    backgroundColor: "var(--cn-coral-tint)",
     borderRadius: "6px",
     padding: "5px 8px",
   },

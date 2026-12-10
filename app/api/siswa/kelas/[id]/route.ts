@@ -12,6 +12,7 @@ interface ItemFeed {
   judul: string;
   isi?: string;
   oleh: { id: string; nama: string } | null;
+  mapel: string | null;
   createdAt: string;
   extra?: Record<string, unknown>;
 }
@@ -49,11 +50,17 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
         },
         pengumuman: {
           orderBy: { createdAt: "desc" },
-          include: { guru: { select: { id: true, nama: true, fotoProfil: true } } },
+          include: {
+            guru: { select: { id: true, nama: true, fotoProfil: true } },
+            mapel: { select: { id: true, nama: true } },
+          },
         },
         materi: {
           orderBy: { createdAt: "desc" },
-          include: { guru: { select: { id: true, nama: true } } },
+          include: {
+            guru: { select: { id: true, nama: true } },
+            mapel: { select: { id: true, nama: true } },
+          },
         },
         tugas: {
           orderBy: { dikirimAt: "desc" },
@@ -66,6 +73,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
                 tipeLampiran: true,
                 lampiran: true,
                 guru: { select: { id: true, nama: true } },
+                mapel: { select: { id: true, nama: true } },
                 submission: {
                   where: { siswaId: sesi.userId },
                   select: { fileUrl: true, waktuKumpul: true },
@@ -85,6 +93,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
                 durasiMenit: true,
                 updatedAt: true,
                 mapel: { select: { nama: true } },
+                guru: { select: { id: true, nama: true } },
                 submission: {
                   where: { siswaId: sesi.userId },
                   select: { id: true },
@@ -109,6 +118,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
         judul: "Pengumuman",
         isi: p.isi,
         oleh: p.guru,
+        mapel: p.mapel?.nama ?? null,
         createdAt: p.createdAt.toISOString(),
         extra: { gambar: p.gambar },
       });
@@ -120,6 +130,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
         id: m.id,
         judul: m.judul,
         oleh: m.guru,
+        mapel: m.mapel?.nama ?? null,
         createdAt: m.createdAt.toISOString(),
         extra: { tipeMateri: m.tipe, url: m.url },
       });
@@ -133,6 +144,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
         judul: t.judul,
         isi: t.deskripsi,
         oleh: t.guru,
+        mapel: t.mapel?.nama ?? null,
         createdAt: tk.dikirimAt.toISOString(),
         extra: {
           tipeLampiran: t.tipeLampiran,
@@ -148,7 +160,8 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
         tipe: "ASESMEN",
         id: a.id,
         judul: `${a.tipe === "KUIS" ? "Kuis" : "Ujian Online"}: ${a.judul}`,
-        oleh: null,
+        oleh: a.guru,
+        mapel: a.mapel.nama,
         createdAt: a.updatedAt.toISOString(),
         extra: {
           mapel: a.mapel.nama,

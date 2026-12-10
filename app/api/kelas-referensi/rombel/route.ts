@@ -117,7 +117,12 @@ export async function DELETE(request: NextRequest) {
 
     const rombel = await db.rombelAkademik.findUnique({
       where: { id },
-      select: { id: true, label: true, _count: { select: { siswa: true } } },
+      select: {
+        id: true,
+        label: true,
+        _count: { select: { siswa: true } },
+        kelasPembelajaran: { select: { id: true } },
+      },
     });
     if (!rombel) {
       return NextResponse.json({ pesan: "Rombel tidak ditemukan." }, { status: 404 });
@@ -126,6 +131,14 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json(
         {
           pesan: `Rombel ${rombel.label} masih digunakan oleh ${rombel._count.siswa} siswa. Pindahkan siswa terlebih dahulu.`,
+        },
+        { status: 409 }
+      );
+    }
+    if (rombel.kelasPembelajaran) {
+      return NextResponse.json(
+        {
+          pesan: `Rombel ${rombel.label} masih terhubung ke kelas pembelajaran. Hapus kelas tersebut terlebih dahulu.`,
         },
         { status: 409 }
       );

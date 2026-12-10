@@ -21,6 +21,7 @@ export async function GET(request: NextRequest) {
             judul: true,
             deskripsi: true,
             kodeKelas: true,
+            rombelId: true,
             _count: { select: { siswa: true } },
           },
         },
@@ -38,6 +39,7 @@ export async function GET(request: NextRequest) {
         judul: string;
         deskripsi: string | null;
         kodeKelas: string;
+        rombelId: string;
         jumlahSiswa: number;
         mapel: { id: string; nama: string }[];
       }
@@ -54,6 +56,7 @@ export async function GET(request: NextRequest) {
           judul: kg.kelas.judul,
           deskripsi: kg.kelas.deskripsi,
           kodeKelas: kg.kelas.kodeKelas,
+          rombelId: kg.kelas.rombelId,
           jumlahSiswa: kg.kelas._count.siswa,
           mapel: [kg.mapel],
         });

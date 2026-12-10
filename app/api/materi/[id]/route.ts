@@ -18,6 +18,18 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
     wajibGuruPemilik(sesi, materi.guruId);
 
     const body = await request.json().catch(() => ({}));
+    const mapelId = typeof body.mapelId === "string" ? body.mapelId : undefined;
+    if (mapelId) {
+      const mengajarMapel = await db.kelasGuru.findFirst({
+        where: { kelasId: materi.kelasId, guruId: sesi.userId, mapelId },
+      });
+      if (!mengajarMapel) {
+        return NextResponse.json(
+          { pesan: "Kamu tidak mengajar mapel ini di kelas tersebut" },
+          { status: 403 }
+        );
+      }
+    }
 
     const materiTerupdate = await db.materi.update({
       where: { id },
@@ -25,6 +37,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
         judul: body.judul?.trim(),
         url: body.url?.trim(),
         tipe: body.tipe,
+        ...(mapelId ? { mapelId } : {}),
       },
     });
 

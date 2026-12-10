@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { wajibAdminSaja, wajibAdminTier, tanganiErrorRbac } from "@/lib/rbac";
 import { hashPassword } from "@/lib/auth";
+import { sinkronkanAnggotaKelasRombel } from "@/lib/kelasRombel";
 
 // ------------------------------------------------------------
 // POST /api/akun — form "Buat Akun" (toggle Guru/Siswa di frontend)
@@ -121,22 +122,26 @@ async function buatAkunSiswa(body: BodyBuatAkun) {
 
   const passwordHash = await hashPassword(nisBigInt.toString());
 
-  const siswaBaru = await db.siswa.create({
-    data: {
-      email,
-      nis: nisBigInt,
-      nama: body.nama?.trim() || "Siswa Baru",
-      tanggalLahir: new Date(tanggalLahir),
-      deskripsi: body.deskripsi?.trim() || null,
-      jenisKelamin: body.jenisKelamin ?? null,
-      fotoProfil: body.fotoProfil ?? null,
-      password: passwordHash,
-      passwordSementara: true,
-      rombelId,
-      kelasDiikuti: body.kelasIds?.length
-        ? { create: body.kelasIds.map((kelasId) => ({ kelasId })) }
-        : undefined,
-    },
+  const siswaBaru = await db.$transaction(async (tx) => {
+    const siswa = await tx.siswa.create({
+      data: {
+        email,
+        nis: nisBigInt,
+        nama: body.nama?.trim() || "Siswa Baru",
+        tanggalLahir: new Date(tanggalLahir),
+        deskripsi: body.deskripsi?.trim() || null,
+        jenisKelamin: body.jenisKelamin ?? null,
+        fotoProfil: body.fotoProfil ?? null,
+        password: passwordHash,
+        passwordSementara: true,
+        rombelId,
+        kelasDiikuti: body.kelasIds?.length
+          ? { create: body.kelasIds.map((kelasId) => ({ kelasId })) }
+          : undefined,
+      },
+    });
+    await sinkronkanAnggotaKelasRombel(tx, siswa.id, null, rombelId);
+    return siswa;
   });
 
   return NextResponse.json(

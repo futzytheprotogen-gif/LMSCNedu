@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { unggahFileDariBrowser } from "@/lib/upload-client";
@@ -34,6 +34,8 @@ function FormBuatTugas() {
   const searchParams = useSearchParams();
   const kelasId = searchParams.get("kelasId");
 
+  const [mapel, setMapel] = useState<{ id: string; nama: string }[]>([]);
+  const [mapelId, setMapelId] = useState("");
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [deadlineAt, setDeadlineAt] = useState("");
@@ -47,12 +49,33 @@ function FormBuatTugas() {
   const [sedangSimpan, setSedangSimpan] = useState(false);
   const [pesanError, setPesanError] = useState<string | null>(null);
 
+  useEffect(() => {
+    let aktif = true;
+    const url = kelasId ? "/api/guru/kelas" : "/api/guru/mapel";
+    fetch(url)
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.pesan ?? "Gagal memuat mapel.");
+        const pilihan = kelasId
+          ? (data.data ?? []).find((item: { id: string }) => item.id === kelasId)?.mapel ?? []
+          : data.data ?? [];
+        if (aktif) {
+          setMapel(pilihan);
+          if (pilihan.length === 1) setMapelId(pilihan[0].id);
+        }
+      })
+      .catch((error: unknown) => {
+        if (aktif) setPesanError(error instanceof Error ? error.message : "Gagal memuat mapel.");
+      });
+    return () => { aktif = false; };
+  }, [kelasId]);
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setPesanError(null);
 
-    if (!judul.trim() || !deskripsi.trim()) {
-      setPesanError("Judul dan deskripsi wajib diisi.");
+    if (!mapelId || !judul.trim() || !deskripsi.trim()) {
+      setPesanError("Pilih mapel serta isi judul dan deskripsi.");
       return;
     }
     if (pakaiLampiran && tipeLampiran === "PDF" && !fileTerpilih) {
@@ -78,6 +101,7 @@ function FormBuatTugas() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          mapelId,
           judul: judul.trim(),
           deskripsi: deskripsi.trim(),
           tipeLampiran: pakaiLampiran ? tipeLampiran : undefined,
@@ -136,6 +160,24 @@ function FormBuatTugas() {
 
         {/* Form Kartu Utama */}
         <form onSubmit={handleSubmit} style={estilo.kartuForm}>
+          <div style={estilo.grupInput}>
+            <label style={estilo.label}>
+              Mapel <span style={estilo.wajib}>*</span>
+            </label>
+            <select
+              value={mapelId}
+              onChange={(event) => setMapelId(event.target.value)}
+              style={estilo.input}
+              disabled={sedangSimpan || mapel.length === 0}
+              required
+            >
+              <option value="">Pilih mapel</option>
+              {mapel.map((item) => (
+                <option key={item.id} value={item.id}>{item.nama}</option>
+              ))}
+            </select>
+          </div>
+
           {/* Input Judul */}
           <div style={estilo.grupInput}>
             <label style={estilo.label}>

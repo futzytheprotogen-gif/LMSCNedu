@@ -7,6 +7,14 @@
   import ClassMonitoringCharts from "@/components/ClassMonitoringCharts";
   import styles from "./page.module.css";
 
+  interface RombelUntukDibuat {
+    id: string;
+    label: string;
+    jumlahSiswa: number;
+    kelasId: string | null;
+    dipilih: boolean;
+  }
+
   export default function HalamanBuatKelasAdmin() {
     const router = useRouter();
 
@@ -15,7 +23,10 @@
 
     const [modalTerbuka, setModalTerbuka] = useState(false);
     const [sedangProsesSimpan, setSedangProsesSimpan] = useState(false);
+    const [sedangMuatRombel, setSedangMuatRombel] = useState(false);
     const [pesanErrorModal, setPesanErrorModal] = useState<string | null>(null);
+    const [pesanSuksesBulk, setPesanSuksesBulk] = useState<string | null>(null);
+    const [rombelUntukDibuat, setRombelUntukDibuat] = useState<RombelUntukDibuat[]>([]);
 
     const [pencarian, setPencarian] = useState("");
 
@@ -44,38 +55,79 @@
       return () => window.clearTimeout(timeoutId);
     }, [muatDaftarKelas]);
 
-    async function handleBuatKelas({
-      judul,
-      deskripsi,
-    }: {
-      judul: string;
-      deskripsi: string;
-    }) {
+    async function bukaModalBuatDariRombel() {
+      setSedangMuatRombel(true);
+      setPesanErrorModal(null);
+      setPesanSuksesBulk(null);
+      setRombelUntukDibuat([]);
+
+      try {
+        const response = await fetch("/api/kelas/rombel", { cache: "no-store" });
+        const referensi = await response.json();
+        if (!response.ok) {
+          throw new Error(referensi.pesan ?? "Gagal memuat data rombel.");
+        }
+
+        setRombelUntukDibuat(
+          (referensi.data ?? []).map((item: Omit<RombelUntukDibuat, "dipilih">) => ({
+            id: item.id,
+            label: item.label,
+            jumlahSiswa: item.jumlahSiswa,
+            kelasId: item.kelasId,
+            dipilih: item.kelasId === null,
+          }))
+        );
+        setModalTerbuka(true);
+      } catch (error) {
+        setPesanErrorModal(
+          error instanceof Error ? error.message : "Gagal memuat data rombel."
+        );
+        setModalTerbuka(true);
+      } finally {
+        setSedangMuatRombel(false);
+      }
+    }
+
+    function togglePilihanRombel(rombelId: string) {
+      setRombelUntukDibuat((daftar) =>
+        daftar.map((item) =>
+          item.id === rombelId && !item.kelasId
+            ? { ...item, dipilih: !item.dipilih }
+            : item
+        )
+      );
+    }
+
+    function toggleSemuaRombel(dipilih: boolean) {
+      setRombelUntukDibuat((daftar) =>
+        daftar.map((item) => item.kelasId ? item : { ...item, dipilih })
+      );
+    }
+
+    async function handleBuatKelasDariRombel() {
       setSedangProsesSimpan(true);
       setPesanErrorModal(null);
+      const rombelIds = rombelUntukDibuat
+        .filter((item) => item.dipilih && !item.kelasId)
+        .map((item) => item.id);
 
       try {
         const response = await fetch("/api/kelas", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            judul,
-            deskripsi,
-          }),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rombelIds }),
         });
-
         const data = await response.json();
 
         if (!response.ok) {
-          setPesanErrorModal(
-            data.pesan ?? "Gagal membuat kelas. Silakan coba lagi."
-          );
+          setPesanErrorModal(data.pesan ?? "Gagal membuat kelas dari rombel.");
           return;
         }
 
         setModalTerbuka(false);
+        setPesanSuksesBulk(
+          `${data.data.kelasDibuat} kelas dibuat; ${data.data.siswaDitambahkan} siswa otomatis dimasukkan. ${data.data.rombelDilewati} rombel sudah memiliki kelas.`
+        );
         await muatDaftarKelas();
       } catch {
         setPesanErrorModal(
@@ -106,22 +158,28 @@
             <h1 className={styles.title}>Buat Kelas</h1>
 
             <p className={styles.subtitle}>
-              Kelola kelas pembelajaran dan atur materi untuk siswa.
+              Buat kelas pembelajaran dari rombel yang terdaftar.
             </p>
           </div>
 
-          <button
-            type="button"
-            className={styles.primaryButton}
-            onClick={() => {
-              setPesanErrorModal(null);
-              setModalTerbuka(true);
-            }}
-          >
-            <span className={styles.plusIcon}>+</span>
-            Buat Kelas
-          </button>
+          <div className={styles.heroActions}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              disabled={sedangMuatRombel || sedangProsesSimpan}
+              onClick={() => {
+                void bukaModalBuatDariRombel();
+              }}
+            >
+              <span className={styles.plusIcon}>+</span>
+              {sedangMuatRombel ? "Memuat rombel..." : "Buat Kelas"}
+            </button>
+          </div>
         </section>
+
+        {pesanSuksesBulk && (
+          <p className={styles.bulkNotice} role="status">{pesanSuksesBulk}</p>
+        )}
 
         {/* =========================
             STATISTIC
@@ -269,9 +327,11 @@
                 <button
                   type="button"
                   className={styles.emptyButton}
-                  onClick={() => setModalTerbuka(true)}
+                  onClick={() => {
+                    void bukaModalBuatDariRombel();
+                  }}
                 >
-                  + Buat Kelas Pertama
+                  + Buat Kelas dari Rombel
                 </button>
               )}
             </div>
@@ -295,11 +355,14 @@
           terbuka={modalTerbuka}
           sedangProses={sedangProsesSimpan}
           pesanError={pesanErrorModal}
+          rombel={rombelUntukDibuat}
           onTutup={() => {
             setModalTerbuka(false);
             setPesanErrorModal(null);
           }}
-          onSubmit={handleBuatKelas}
+          onSubmit={handleBuatKelasDariRombel}
+          onToggleRombel={togglePilihanRombel}
+          onToggleSemuaRombel={toggleSemuaRombel}
         />
       </main>
     );

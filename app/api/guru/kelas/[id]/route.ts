@@ -40,8 +40,12 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
           },
         },
         pengumuman: {
+          where: { guruId: sesi.userId },
           orderBy: { createdAt: "desc" },
-          include: { guru: { select: { id: true, nama: true } } },
+          include: {
+            guru: { select: { id: true, nama: true } },
+            mapel: { select: { id: true, nama: true } },
+          },
         },
       },
     });

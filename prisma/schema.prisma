@@ -172,15 +172,16 @@ model JurusanAkademik {
 }
 
 model RombelAkademik {
-  id       String  @id @default(cuid())
-  label    String  @unique // contoh: "12 PPLG 2", "10 TJKT PLUS", "SMP", "SMA"
-  jenjang  String // "SMP" | "SMA" | "SMK"
-  angkatan Int? // 10 | 11 | 12, null untuk SMP/SMA generik
+  id        String  @id @default(cuid())
+  label     String  @unique // contoh: "12 PPLG 2", "10 TJKT PLUS", "SMP", "SMA"
+  jenjang   String // "SMP" | "SMA" | "SMK"
+  angkatan  Int? // 10 | 11 | 12, null untuk SMP/SMA generik
   jurusanId String?
-  variasi  String? // "PLUS" | "1" | "2" dst, null untuk SMP/SMA
+  variasi   String? // "PLUS" | "1" | "2" dst, null untuk SMP/SMA
 
-  jurusan JurusanAkademik? @relation(fields: [jurusanId], references: [id], onDelete: Restrict)
-  siswa   Siswa[]
+  jurusan           JurusanAkademik? @relation(fields: [jurusanId], references: [id], onDelete: Restrict)
+  siswa             Siswa[]
+  kelasPembelajaran Kelas?
 
   @@index([jurusanId])
   @@map("rombel_akademik")
@@ -193,6 +194,9 @@ model MataPelajaran {
   guruPengampu GuruMapel[]
   kelasGuru    KelasGuru[]
   asesmen      Asesmen[]
+  pengumuman   Pengumuman[]
+  materi       Materi[]
+  tugas        Tugas[]
 
   @@map("mata_pelajaran")
 }
@@ -210,8 +214,7 @@ model GuruMapel {
 }
 
 // ------------------------------------------------------------
-// KELAS (ala Google Classroom) — dibuat oleh Admin
-// Tanpa konsep walas. Siswa/guru tidak otomatis masuk.
+// Kelas pembelajaran selalu berasal dari satu rombel akademik.
 // ------------------------------------------------------------
 
 model Kelas {
@@ -219,9 +222,11 @@ model Kelas {
   judul     String
   deskripsi String?
   kodeKelas String   @unique // dipakai untuk link undangan
+  rombelId  String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  rombel     RombelAkademik @relation(fields: [rombelId], references: [id], onDelete: Restrict)
   siswa      KelasSiswa[]
   guru       KelasGuru[]
   pengumuman Pengumuman[]
@@ -267,6 +272,7 @@ model Pengumuman {
   id        String   @id @default(cuid())
   kelasId   String
   guruId    String
+  mapelId   String?
   isi       String   @db.Text
   gambar    String?
   createdAt DateTime @default(now())
@@ -274,6 +280,7 @@ model Pengumuman {
 
   kelas Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
   guru  Guru  @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  mapel MataPelajaran? @relation(fields: [mapelId], references: [id], onDelete: SetNull)
 
   @@map("pengumuman")
 }
@@ -412,6 +419,7 @@ model Materi {
   id        String     @id @default(cuid())
   kelasId   String
   guruId    String
+  mapelId   String?
   judul     String
   tipe      TipeMateri
   url       String
@@ -420,6 +428,7 @@ model Materi {
 
   kelas Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
   guru  Guru  @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  mapel MataPelajaran? @relation(fields: [mapelId], references: [id], onDelete: SetNull)
 
   @@map("materi")
 }
@@ -429,19 +438,21 @@ model Materi {
 // ------------------------------------------------------------
 
 model Tugas {
-  id           String             @id @default(cuid())
-  guruId       String
-  judul        String
-  deskripsi    String             @db.Text
-  tipeLampiran TipeLampiranTugas?
-  lampiran     String?
-  deadlineAt   DateTime?
-  susulanAktif Boolean            @default(false)
+  id              String             @id @default(cuid())
+  guruId          String
+  mapelId         String?
+  judul           String
+  deskripsi       String             @db.Text
+  tipeLampiran    TipeLampiranTugas?
+  lampiran        String?
+  deadlineAt      DateTime?
+  susulanAktif    Boolean            @default(false)
   deadlineSusulan DateTime?
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
 
   guru        Guru              @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  mapel       MataPelajaran?    @relation(fields: [mapelId], references: [id], onDelete: SetNull)
   kelasTujuan TugasKelas[]
   submission  SubmissionTugas[]
 
@@ -464,13 +475,13 @@ model TugasKelas {
 
 // Siswa mengumpulkan tugas (upload PDF) untuk tugas yang dikirim ke kelasnya
 model SubmissionTugas {
-  id          String   @id @default(cuid())
-  tugasId     String
-  siswaId     String
-  fileUrl     String
-  waktuKumpul DateTime @default(now())
-  nilai       Float?
-  catatanNilai String? @db.Text
+  id           String   @id @default(cuid())
+  tugasId      String
+  siswaId      String
+  fileUrl      String
+  waktuKumpul  DateTime @default(now())
+  nilai        Float?
+  catatanNilai String?  @db.Text
 
   tugas Tugas @relation(fields: [tugasId], references: [id], onDelete: Cascade)
   siswa Siswa @relation(fields: [siswaId], references: [id], onDelete: Cascade)

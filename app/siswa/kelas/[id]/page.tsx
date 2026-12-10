@@ -15,6 +15,7 @@ interface ItemFeed {
   judul: string;
   isi?: string;
   oleh: { id: string; nama: string } | null;
+  mapel: string | null;
   createdAt: string;
   extra?: Record<string, unknown>;
 }
@@ -273,6 +274,9 @@ function ItemFeedCard({
         {item.isi && <p style={styles.feedText}>{item.isi}</p>}
 
         {item.oleh && <span style={styles.feedOleh}>Oleh {item.oleh.nama}</span>}
+        <span style={styles.feedMapel}>
+          Mapel: {item.mapel ?? (item.tipe === "PENGUMUMAN" ? "Umum" : "Belum ditandai")}
+        </span>
 
         {item.tipe === "TUGAS" && (
           <span
@@ -421,6 +425,7 @@ const styles = {
   feedTitle: { margin: "2px 0 6px", fontSize: "14px", fontWeight: 800, color: "var(--cn-coral-dark)" },
   feedText: { margin: "0 0 8px", color: "var(--cn-coral)", fontSize: "12px", lineHeight: 1.6 },
   feedOleh: { display: "block", color: "var(--cn-coral)", fontSize: "10px", marginBottom: "8px" },
+  feedMapel: { display: "block", color: "var(--cn-primary)", fontSize: "10px", fontWeight: 700, marginBottom: "8px" },
   statusChip: {
     display: "inline-block",
     padding: "4px 9px",

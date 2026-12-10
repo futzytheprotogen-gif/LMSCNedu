@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
         tugas: {
           include: {
             guru: { select: { id: true, nama: true } },
+            mapel: { select: { id: true, nama: true } },
             submission: {
               where: { siswaId: sesi.userId },
             select: { fileUrl: true, waktuKumpul: true, nilai: true, catatanNilai: true },
@@ -55,6 +56,7 @@ export async function GET(request: NextRequest) {
         susulanAktif: boolean;
         deadlineSusulan: Date | null;
         guru: { id: string; nama: string };
+        mapel: { id: string; nama: string } | null;
         kelasTujuan: { id: string; judul: string }[];
         dikirimPalingBaru: Date;
         submission: {
@@ -94,6 +96,7 @@ export async function GET(request: NextRequest) {
           susulanAktif: tk.tugas.susulanAktif,
           deadlineSusulan: tk.tugas.deadlineSusulan,
           guru: tk.tugas.guru,
+          mapel: tk.tugas.mapel,
           kelasTujuan: [tk.kelas],
           dikirimPalingBaru: tk.dikirimAt,
           submission,
@@ -133,6 +136,7 @@ export async function GET(request: NextRequest) {
                 ? "SUSULAN" as const
                 : "TUTUP" as const,
           guru: t.guru,
+          mapel: t.mapel,
           kelasTujuan: t.kelasTujuan,
           dikirimAt: t.dikirimPalingBaru.toISOString(),
           submission: t.submission,

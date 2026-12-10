@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
       where: { guruId: sesi.userId },
       orderBy: { createdAt: "desc" },
       include: {
+        mapel: { select: { id: true, nama: true } },
         kelasTujuan: { include: { kelas: { select: { id: true, judul: true } } } },
       },
     });
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       data: daftarTugas.map((t) => ({
         id: t.id,
+        mapel: t.mapel,
         judul: t.judul,
         deskripsi: t.deskripsi,
         tipeLampiran: t.tipeLampiran,
@@ -44,6 +46,7 @@ export async function GET(request: NextRequest) {
 // kelasIds opsional — kalau kosong, tugas kesimpen sebagai draft
 // (belum kekirim ke kelas manapun, siswa belum lihat apa-apa)
 interface BodyBuatTugas {
+  mapelId?: string;
   judul?: string;
   deskripsi?: string;
   tipeLampiran?: "PDF" | "LINK";
@@ -68,6 +71,7 @@ export async function POST(request: NextRequest) {
     const {
       judul,
       deskripsi,
+      mapelId,
       tipeLampiran,
       lampiran,
       kelasIds,
@@ -76,11 +80,22 @@ export async function POST(request: NextRequest) {
       deadlineSusulan: deadlineSusulanInput,
     } = body;
 
-    if (!judul?.trim() || !deskripsi?.trim()) {
+    if (!judul?.trim() || !deskripsi?.trim() || typeof mapelId !== "string" || !mapelId) {
       return NextResponse.json(
-        { pesan: "judul dan deskripsi wajib diisi" },
+        { pesan: "mapelId, judul, dan deskripsi wajib diisi" },
         { status: 400 }
       );
+    }
+    if (kelasIds !== undefined && (!Array.isArray(kelasIds) || kelasIds.some((id) => typeof id !== "string"))) {
+      return NextResponse.json({ pesan: "Daftar kelas tidak valid." }, { status: 400 });
+    }
+    const kelasIdsUnik = Array.from(new Set(kelasIds ?? []));
+
+    const mapelDiampu = await db.guruMapel.findFirst({
+      where: { guruId: sesi.userId, mapelId },
+    });
+    if (!mapelDiampu) {
+      return NextResponse.json({ pesan: "Kamu tidak mengampu mapel tersebut." }, { status: 403 });
     }
     if (susulanInput !== undefined && typeof susulanInput !== "boolean") {
       return NextResponse.json({ pesan: "Pengaturan deadline susulan tidak valid." }, { status: 400 });
@@ -104,13 +119,13 @@ export async function POST(request: NextRequest) {
 
     // Kalau langsung kirim ke kelas pas dibuat, pastikan guru beneran
     // ngajar di semua kelas yang dipilih
-    if (kelasIds?.length) {
+    if (kelasIdsUnik.length) {
       const jumlahKelasValid = await db.kelasGuru.count({
-        where: { guruId: sesi.userId, kelasId: { in: kelasIds } },
+        where: { guruId: sesi.userId, mapelId, kelasId: { in: kelasIdsUnik } },
       });
-      if (jumlahKelasValid !== new Set(kelasIds).size) {
+      if (jumlahKelasValid !== kelasIdsUnik.length) {
         return NextResponse.json(
-          { pesan: "Kamu tidak mengajar di kelas yang dipilih" },
+          { pesan: "Kamu tidak mengajar mapel ini di semua kelas yang dipilih" },
           { status: 403 }
         );
       }
@@ -120,14 +135,15 @@ export async function POST(request: NextRequest) {
       data: {
         judul: judul.trim(),
         deskripsi: deskripsi.trim(),
+        mapelId,
         tipeLampiran: tipeLampiran ?? null,
         lampiran: lampiran || null,
         deadlineAt,
         susulanAktif,
         deadlineSusulan: susulanAktif ? deadlineSusulan : null,
         guruId: sesi.userId,
-        kelasTujuan: kelasIds?.length
-          ? { create: kelasIds.map((kelasId) => ({ kelasId })) }
+        kelasTujuan: kelasIdsUnik.length
+          ? { create: kelasIdsUnik.map((kelasId) => ({ kelasId })) }
           : undefined,
       },
     });

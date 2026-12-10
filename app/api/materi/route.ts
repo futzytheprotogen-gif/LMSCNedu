@@ -13,7 +13,10 @@ export async function GET(request: NextRequest) {
     const daftarMateri = await db.materi.findMany({
       where: { kelasId },
       orderBy: { createdAt: "desc" },
-      include: { guru: { select: { id: true, nama: true } } },
+      include: {
+        guru: { select: { id: true, nama: true } },
+        mapel: { select: { id: true, nama: true } },
+      },
     });
 
     return NextResponse.json({ data: daftarMateri });
@@ -27,6 +30,7 @@ export async function GET(request: NextRequest) {
 
 interface BodyBuatMateri {
   kelasId?: string;
+  mapelId?: string;
   judul?: string;
   tipe?: "PDF" | "LINK";
   url?: string;
@@ -37,21 +41,28 @@ export async function POST(request: NextRequest) {
     const sesi = await wajibGuru(request);
 
     const body: BodyBuatMateri = await request.json().catch(() => ({}));
-    const { kelasId, judul, tipe, url } = body;
+    const { kelasId, mapelId, judul, tipe, url } = body;
 
-    if (!kelasId || !judul?.trim() || !tipe || !url?.trim()) {
+    if (
+      typeof kelasId !== "string" ||
+      typeof mapelId !== "string" ||
+      !mapelId ||
+      !judul?.trim() ||
+      !tipe ||
+      !url?.trim()
+    ) {
       return NextResponse.json(
-        { pesan: "kelasId, judul, tipe, dan url wajib diisi" },
+        { pesan: "kelasId, mapelId, judul, tipe, dan url wajib diisi" },
         { status: 400 }
       );
     }
 
     const mengajarDiKelas = await db.kelasGuru.findFirst({
-      where: { kelasId, guruId: sesi.userId },
+      where: { kelasId, guruId: sesi.userId, mapelId },
     });
     if (!mengajarDiKelas) {
       return NextResponse.json(
-        { pesan: "Kamu tidak mengajar di kelas ini" },
+        { pesan: "Kamu tidak mengajar mapel ini di kelas tersebut" },
         { status: 403 }
       );
     }
@@ -60,6 +71,7 @@ export async function POST(request: NextRequest) {
       data: {
         kelasId,
         guruId: sesi.userId,
+        mapelId,
         judul: judul.trim(),
         tipe,
         url: url.trim(),

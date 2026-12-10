@@ -19,10 +19,17 @@ function toLocalDateTime(value: string | null) {
 interface KelasRingkas {
   id: string;
   judul: string;
+  mapel?: { id: string; nama: string }[];
+}
+
+interface MapelRingkas {
+  id: string;
+  nama: string;
 }
 
 interface Tugas {
   id: string;
+  mapel: MapelRingkas | null;
   judul: string;
   deskripsi: string;
   tipeLampiran: "PDF" | "LINK" | null;
@@ -60,6 +67,7 @@ export default function HalamanTugasGuru() {
   const beriNotifikasi = useAppNotice();
   const [daftarTugas, setDaftarTugas] = useState<Tugas[]>([]);
   const [kelasSaya, setKelasSaya] = useState<KelasRingkas[]>([]);
+  const [daftarMapel, setDaftarMapel] = useState<MapelRingkas[]>([]);
   const [sedangMuat, setSedangMuat] = useState(true);
 
   // Search / filter
@@ -71,6 +79,7 @@ export default function HalamanTugasGuru() {
   // Modal buat/edit
   const [modalTerbuka, setModalTerbuka] = useState(false);
   const [tugasDiedit, setTugasDiedit] = useState<Tugas | null>(null);
+  const [mapelId, setMapelId] = useState("");
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [deadlineAt, setDeadlineAt] = useState("");
@@ -106,13 +115,15 @@ export default function HalamanTugasGuru() {
     setSedangMuat(true);
 
     try {
-      const [resTugas, resKelas] = await Promise.all([
+      const [resTugas, resKelas, resMapel] = await Promise.all([
         fetch("/api/tugas"),
         fetch("/api/guru/kelas"),
+        fetch("/api/guru/mapel"),
       ]);
 
       const dataTugas = await resTugas.json();
       const dataKelas = await resKelas.json();
+      const dataMapel = await resMapel.json();
 
       if (resTugas.ok) {
         setDaftarTugas(dataTugas.data ?? []);
@@ -121,9 +132,13 @@ export default function HalamanTugasGuru() {
       if (resKelas.ok) {
         setKelasSaya(dataKelas.data ?? []);
       }
+      if (resMapel.ok) {
+        setDaftarMapel(dataMapel.data ?? []);
+      }
     } catch {
       setDaftarTugas([]);
       setKelasSaya([]);
+      setDaftarMapel([]);
     } finally {
       setSedangMuat(false);
     }
@@ -136,6 +151,7 @@ export default function HalamanTugasGuru() {
 
   function bukaModalBuat() {
     setTugasDiedit(null);
+    setMapelId("");
     setJudul("");
     setDeskripsi("");
     setDeadlineAt("");
@@ -152,6 +168,7 @@ export default function HalamanTugasGuru() {
 
   function bukaModalEdit(t: Tugas) {
     setTugasDiedit(t);
+    setMapelId(t.mapel?.id ?? "");
     setJudul(t.judul);
     setDeskripsi(t.deskripsi);
     setDeadlineAt(toLocalDateTime(t.deadlineAt));
@@ -179,8 +196,8 @@ export default function HalamanTugasGuru() {
   }
 
   async function simpanTugas() {
-    if (!judul.trim() || !deskripsi.trim()) {
-      setPesanError("Judul dan deskripsi wajib diisi.");
+    if (!mapelId || !judul.trim() || !deskripsi.trim()) {
+      setPesanError("Pilih mapel serta isi judul dan deskripsi.");
       return;
     }
 
@@ -228,6 +245,7 @@ export default function HalamanTugasGuru() {
     }
 
     const payload = {
+      mapelId,
       judul: judul.trim(),
       deskripsi: deskripsi.trim(),
       tipeLampiran: pakaiLampiran ? tipeLampiran : undefined,
@@ -331,6 +349,11 @@ export default function HalamanTugasGuru() {
         ? prev.filter((k) => k !== id)
         : [...prev, id]
     );
+  }
+
+  function pilihMapel(id: string) {
+    setMapelId(id);
+    setKelasIdsDipilih([]);
   }
 
   async function bukaPengumpulan(tugas: Tugas) {
@@ -805,6 +828,21 @@ export default function HalamanTugasGuru() {
 
             <div className={responsive.modalForm} style={styles.form}>
               <label style={styles.label}>
+                <span>Mapel</span>
+                <select
+                  value={mapelId}
+                  onChange={(event) => pilihMapel(event.target.value)}
+                  style={styles.input}
+                  required
+                >
+                  <option value="">Pilih mapel</option>
+                  {daftarMapel.map((mapel) => (
+                    <option key={mapel.id} value={mapel.id}>{mapel.nama}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label style={styles.label}>
                 <span>Judul Tugas</span>
 
                 <input
@@ -970,7 +1008,9 @@ export default function HalamanTugasGuru() {
                         Belum ada kelas yang tersedia.
                       </div>
                     ) : (
-                      kelasSaya.map((kelas) => {
+                      kelasSaya
+                        .filter((kelas) => kelas.mapel?.some((mapel) => mapel.id === mapelId))
+                        .map((kelas) => {
                         const aktif =
                           kelasIdsDipilih.includes(kelas.id);
 
@@ -993,6 +1033,11 @@ export default function HalamanTugasGuru() {
                           </button>
                         );
                       })
+                    )}
+                    {mapelId && kelasSaya.every((kelas) => !kelas.mapel?.some((mapel) => mapel.id === mapelId)) && (
+                      <div style={styles.noClass}>
+                        Belum ada kelas yang menugaskan mapel ini kepada kamu.
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1267,7 +1312,10 @@ function KartuTugas({
   onLihatPengumpulan: () => void;
 }) {
   const kelasBelumDikirim = kelasSaya.filter(
-    (k) => !t.kelasTujuan.some((kt) => kt.id === k.id)
+    (k) =>
+      !!t.mapel?.id &&
+      k.mapel?.some((mapel) => mapel.id === t.mapel?.id) &&
+      !t.kelasTujuan.some((kt) => kt.id === k.id)
   );
 
   const tanggal = new Date(t.createdAt);
@@ -1293,6 +1341,7 @@ function KartuTugas({
           </p>
 
           <div style={styles.taskMeta}>
+            <span>📚 {t.mapel?.nama ?? "Mapel belum ditandai"}</span>
             <span>
               📅{" "}
               {tanggal.toLocaleDateString("id-ID", {
@@ -1395,11 +1444,16 @@ function KartuTugas({
 
           {idSedangKirim === t.id ? (
             <div style={styles.sendDropdown}>
-              {kelasBelumDikirim.length === 0 ? (
+              {!t.mapel && (
+                <span style={styles.noClassText}>
+                  Pilih mapel saat mengedit tugas sebelum mengirimnya.
+                </span>
+              )}
+              {t.mapel && kelasBelumDikirim.length === 0 ? (
                 <span style={styles.noClassText}>
                   Sudah dikirim ke semua kelas.
                 </span>
-              ) : (
+              ) : t.mapel ? (
                 kelasBelumDikirim.map((kelas) => (
                   <button
                     key={kelas.id}
@@ -1410,7 +1464,7 @@ function KartuTugas({
                     📤 {kelas.judul}
                   </button>
                 ))
-              )}
+              ) : null}
 
               <button
                 type="button"

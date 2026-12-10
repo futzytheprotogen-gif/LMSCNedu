@@ -367,6 +367,97 @@
   color: var(--cn-muted);
 }
 
+.bulkDescription {
+  margin: 0 0 14px;
+  color: var(--cn-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rombelList {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--cn-line);
+  border-radius: 11px;
+}
+
+.rombelSelectionActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: var(--cn-muted);
+  font-size: 11px;
+}
+
+.rombelSelectionActions > div {
+  display: flex;
+  gap: 6px;
+}
+
+.rombelSelectionActions button {
+  padding: 5px 8px;
+  border: 1px solid var(--cn-line);
+  border-radius: 7px;
+  background: var(--cn-surface);
+  color: var(--cn-primary-dark);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rombelSelectionActions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rombelItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  color: var(--cn-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rombelItem + .rombelItem {
+  border-top: 1px solid var(--cn-line);
+}
+
+.rombelItem input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cn-primary);
+}
+
+.rombelItem input:disabled {
+  cursor: not-allowed;
+}
+
+.rombelLabel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rombelLabel strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rombelLabel small,
+.rombelItem small {
+  color: var(--cn-muted);
+  font-size: 10px;
+}
+
+.rombelStatus {
+  flex-shrink: 0;
+  text-align: right;
+}
+
 
 /* =========================
    INFO BOX

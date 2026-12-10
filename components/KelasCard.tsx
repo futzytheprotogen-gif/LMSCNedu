@@ -4,6 +4,7 @@ export interface DataKelasCard {
   id: string;
   judul: string;
   deskripsi: string | null;
+  rombelId?: string | null;
   jumlahSiswa: number;
   createdAt?: string;
 }
@@ -26,6 +27,9 @@ export default function KelasCard({ kelas, onKlik }: PropsKelasCard) {
         <span style={estilo.badge}>
           {kelas.jumlahSiswa} siswa
         </span>
+        {kelas.rombelId && (
+          <span style={estilo.badgeJenis}>Kelas Rombel</span>
+        )}
       </div>
     </div>
   );
@@ -69,6 +73,11 @@ const estilo = {
     color: WARNA_PRIMARY,
     padding: "2px 8px",
     borderRadius: "999px",
+    fontWeight: 600,
+  },
+  badgeJenis: {
+    color: "var(--cn-muted)",
+    fontSize: "11px",
     fontWeight: 600,
   },
 };

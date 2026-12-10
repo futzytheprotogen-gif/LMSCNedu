@@ -118,6 +118,12 @@ export async function POST(request: NextRequest) {
     if (typeof judul !== "string" || !judul.trim() || (tipe !== "KUIS" && tipe !== "UJIAN") || typeof mapelId !== "string" || !mapelId) {
       return NextResponse.json({ pesan: "Judul, tipe asesmen, dan mata pelajaran wajib diisi." }, { status: 400 });
     }
+    const mapelDiampu = await db.guruMapel.findFirst({
+      where: { guruId: sesi.userId, mapelId },
+    });
+    if (!mapelDiampu) {
+      return NextResponse.json({ pesan: "Kamu tidak mengampu mapel tersebut." }, { status: 403 });
+    }
 
     const hasilEkstraksi = await mammoth.extractRawText({
       buffer: Buffer.from(await file.arrayBuffer()),
@@ -136,6 +142,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ pesan: "Durasi harus berupa bilangan bulat minimal 1 menit." }, { status: 400 });
     }
     const kelasIds = typeof kelasIdsRaw === "string" && kelasIdsRaw ? [kelasIdsRaw] : [];
+    if (kelasIds.length) {
+      const jumlahKelasValid = await db.kelasGuru.count({
+        where: { guruId: sesi.userId, mapelId, kelasId: { in: kelasIds } },
+      });
+      if (jumlahKelasValid !== kelasIds.length) {
+        return NextResponse.json(
+          { pesan: "Kamu tidak mengajar mapel ini di kelas yang dipilih." },
+          { status: 403 }
+        );
+      }
+    }
 
     const asesmen = await db.asesmen.create({
       data: {

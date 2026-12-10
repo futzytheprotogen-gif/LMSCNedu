@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { wajibAdminSaja, tanganiErrorRbac } from "@/lib/rbac";
 import { responseFileExcel } from "@/lib/excel";
+import { sinkronkanAnggotaKelasRombel } from "@/lib/kelasRombel";
 
 export const runtime = "nodejs";
 
@@ -178,7 +179,13 @@ export async function POST(request: NextRequest) {
             select: { id: true },
           });
           if (sudahAda) throw new Error("Email atau NIS sudah terdaftar.");
-          await db.siswa.create({ data: { ...dataUmum, nis: identitas, rombelId: rombel.id } });
+          await db.$transaction(async (tx) => {
+            const siswa = await tx.siswa.create({
+              data: { ...dataUmum, nis: identitas, rombelId: rombel.id },
+              select: { id: true },
+            });
+            await sinkronkanAnggotaKelasRombel(tx, siswa.id, null, rombel.id);
+          });
         } else {
           if (namaMapel.length === 0) throw new Error("Guru wajib memiliki minimal satu mata pelajaran.");
           const mapel = namaMapel.map((label) => mapelByNama.get(label.toLocaleLowerCase("id-ID")));

@@ -234,15 +234,15 @@ async function main() {
   });
   console.log("Contoh siswa siap.");
 
-  // 6. Contoh Kelas (ala Google Classroom) — guru + siswa digabungkan manual,
-  // sesuai aturan "siswa tidak otomatis masuk kelas"
+  // 6. Contoh kelas pembelajaran tertaut pada rombel siswa.
   const kelasContoh = await prisma.kelas.upsert({
-    where: { kodeKelas: "PPLG2-CONTOH" },
+    where: { rombelId: rombel12Pplg2.id },
     update: {},
     create: {
-      judul: "Pemrograman Web - 12 PPLG 2",
+      judul: rombel12Pplg2.label,
       deskripsi: "Kelas contoh hasil seed awal.",
       kodeKelas: "PPLG2-CONTOH",
+      rombelId: rombel12Pplg2.id,
       guru: {
         create: [{ guruId: guruContoh.id, mapelId: mapelPplg1.id }],
       },

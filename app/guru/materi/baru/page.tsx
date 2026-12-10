@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { unggahFileDariBrowser } from "@/lib/upload-client";
@@ -19,6 +19,8 @@ function FormUploadMateri() {
   const searchParams = useSearchParams();
   const kelasId = searchParams.get("kelasId");
 
+  const [mapel, setMapel] = useState<{ id: string; nama: string }[]>([]);
+  const [mapelId, setMapelId] = useState("");
   const [judul, setJudul] = useState("");
   const [tipe, setTipe] = useState<"LINK" | "PDF">("LINK");
   const [link, setLink] = useState("");
@@ -26,6 +28,26 @@ function FormUploadMateri() {
   const [sedangUpload, setSedangUpload] = useState(false);
   const [sedangSimpan, setSedangSimpan] = useState(false);
   const [pesanError, setPesanError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!kelasId) return;
+    let aktif = true;
+    fetch("/api/guru/kelas")
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.pesan ?? "Gagal memuat mapel kelas.");
+        const kelas = (data.data ?? []).find((item: { id: string }) => item.id === kelasId);
+        if (!kelas) throw new Error("Kelas tidak tersedia untuk akun guru ini.");
+        if (aktif) {
+          setMapel(kelas.mapel ?? []);
+          if (kelas.mapel?.length === 1) setMapelId(kelas.mapel[0].id);
+        }
+      })
+      .catch((error: unknown) => {
+        if (aktif) setPesanError(error instanceof Error ? error.message : "Gagal memuat mapel kelas.");
+      });
+    return () => { aktif = false; };
+  }, [kelasId]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -35,8 +57,8 @@ function FormUploadMateri() {
       setPesanError("Kelas tujuan tidak diketahui. Buka dari detail kelas.");
       return;
     }
-    if (!judul.trim()) {
-      setPesanError("Judul wajib diisi");
+    if (!mapelId || !judul.trim()) {
+      setPesanError("Pilih mapel dan isi judul materi.");
       return;
     }
     if (tipe === "LINK" && !link.trim()) {
@@ -63,6 +85,7 @@ function FormUploadMateri() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kelasId,
+          mapelId,
           judul: judul.trim(),
           tipe,
           url: urlAkhir,
@@ -113,6 +136,25 @@ function FormUploadMateri() {
         {/* Form Main Container */}
         <form onSubmit={handleSubmit} style={estilo.formCard}>
           {/* Input Judul */}
+          <div style={estilo.fieldGroup}>
+            <label htmlFor="mapel-materi" style={estilo.label}>
+              Mapel <span style={estilo.required}>*</span>
+            </label>
+            <select
+              id="mapel-materi"
+              value={mapelId}
+              onChange={(event) => setMapelId(event.target.value)}
+              style={estilo.input}
+              disabled={!kelasId || sedangSimpan || mapel.length === 0}
+              required
+            >
+              <option value="">Pilih mapel</option>
+              {mapel.map((item) => (
+                <option key={item.id} value={item.id}>{item.nama}</option>
+              ))}
+            </select>
+          </div>
+
           <div style={estilo.fieldGroup}>
             <label htmlFor="judul-materi" style={estilo.label}>
               Judul Materi <span style={estilo.required}>*</span>

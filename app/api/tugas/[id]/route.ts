@@ -21,6 +21,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
       where: { id },
       include: {
         guru: { select: { id: true, nama: true } },
+        mapel: { select: { id: true, nama: true } },
         kelasTujuan: { include: { kelas: { select: { id: true, judul: true } } } },
         submission: {
           select: {
@@ -45,6 +46,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
       return NextResponse.json({
         data: {
           id: tugas.id,
+          mapel: tugas.mapel,
           judul: tugas.judul,
           deskripsi: tugas.deskripsi,
           tipeLampiran: tugas.tipeLampiran,
@@ -94,6 +96,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
           bolehKumpul,
           createdAt: tugas.createdAt,
           guru: tugas.guru,
+          mapel: tugas.mapel,
           kelasTujuan: tugas.kelasTujuan.map((kt) => kt.kelas),
           submission: submissionSaya
             ? {
@@ -118,6 +121,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
 }
 
 interface BodyEditTugas {
+  mapelId?: string;
   judul?: string;
   deskripsi?: string;
   tipeLampiran?: "PDF" | "LINK" | null;
@@ -132,13 +136,44 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
     const sesi = await wajibGuru(request);
     const { id } = await params;
 
-    const tugas = await db.tugas.findUnique({ where: { id } });
+    const tugas = await db.tugas.findUnique({
+      where: { id },
+      include: { kelasTujuan: { select: { kelasId: true } } },
+    });
     if (!tugas) {
       return NextResponse.json({ pesan: "Tugas tidak ditemukan" }, { status: 404 });
     }
     wajibGuruPemilik(sesi, tugas.guruId);
 
     const body: BodyEditTugas = await request.json().catch(() => ({}));
+    if (body.mapelId !== undefined && typeof body.mapelId !== "string") {
+      return NextResponse.json({ pesan: "Mapel tidak valid." }, { status: 400 });
+    }
+    const mapelId = body.mapelId ?? tugas.mapelId;
+    if (!mapelId) {
+      return NextResponse.json({ pesan: "Pilih mapel untuk tugas ini." }, { status: 400 });
+    }
+    const mapelDiampu = await db.guruMapel.findFirst({
+      where: { guruId: sesi.userId, mapelId },
+    });
+    if (!mapelDiampu) {
+      return NextResponse.json({ pesan: "Kamu tidak mengampu mapel tersebut." }, { status: 403 });
+    }
+    if (tugas.kelasTujuan.length) {
+      const jumlahKelasValid = await db.kelasGuru.count({
+        where: {
+          guruId: sesi.userId,
+          mapelId,
+          kelasId: { in: tugas.kelasTujuan.map((tujuan) => tujuan.kelasId) },
+        },
+      });
+      if (jumlahKelasValid !== tugas.kelasTujuan.length) {
+        return NextResponse.json(
+          { pesan: "Mapel ini tidak ditugaskan kepada kamu di semua kelas tujuan tugas." },
+          { status: 403 }
+        );
+      }
+    }
     if (body.susulanAktif !== undefined && typeof body.susulanAktif !== "boolean") {
       return NextResponse.json({ pesan: "Pengaturan deadline susulan tidak valid." }, { status: 400 });
     }
@@ -173,6 +208,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
       data: {
         judul: body.judul?.trim(),
         deskripsi: body.deskripsi?.trim(),
+        mapelId,
         tipeLampiran: body.tipeLampiran,
         lampiran: body.lampiran,
         deadlineAt,

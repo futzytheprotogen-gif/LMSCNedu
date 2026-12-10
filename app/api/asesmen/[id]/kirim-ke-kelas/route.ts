@@ -20,17 +20,17 @@ export async function POST(request: NextRequest, { params }: KonteksRute) {
 
     const body = await request.json().catch(() => null);
     const kelasId = body?.kelasId as string | undefined;
-    if (!kelasId) {
+    if (typeof kelasId !== "string" || !kelasId) {
       return NextResponse.json({ pesan: "kelasId wajib diisi" }, { status: 400 });
     }
 
     // Guru cuma boleh kirim asesmen ke kelas tempat dia sendiri ngajar
     const mengajarDiKelas = await db.kelasGuru.findFirst({
-      where: { kelasId, guruId: sesi.userId },
+      where: { kelasId, guruId: sesi.userId, mapelId: asesmen.mapelId },
     });
     if (!mengajarDiKelas) {
       return NextResponse.json(
-        { pesan: "Kamu tidak mengajar di kelas ini" },
+        { pesan: "Kamu tidak mengajar mapel asesmen ini di kelas tersebut" },
         { status: 403 }
       );
     }

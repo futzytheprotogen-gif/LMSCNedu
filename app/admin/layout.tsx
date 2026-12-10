@@ -26,8 +26,8 @@ const LEBAR_SIDEBAR = 240;
 
 const MENU_ADMIN: { label: string; href: string; icon: UiIconName; notifikasi?: boolean }[] = [
   { label: "Buat Kelas", href: "/admin/kelas", icon: "classroom" },
-  { label: "Buat Akun", href: "/admin/akun", icon: "user-plus" },
   { label: "Jurusan & Mapel", href: "/admin/data-akademik", icon: "book" },
+  { label: "Buat Akun", href: "/admin/akun", icon: "user-plus" },
   { label: "Daftar Siswa", href: "/admin/siswa", icon: "students" },
   { label: "Daftar Guru", href: "/admin/guru", icon: "teacher" },
   { label: "Laporan", href: "/admin/laporan", icon: "chart", notifikasi: true },

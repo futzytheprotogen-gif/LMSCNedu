@@ -455,7 +455,7 @@ export default function HalamanDetailKelas() {
   async function hapusKelas() {
     const yakin = await konfirmasi({
       title: "Hapus kelas ini?",
-      message: "Semua siswa, guru, materi, asesmen, tugas, dan pengumuman dalam kelas ini juga akan terhapus permanen.",
+      message: "Keanggotaan siswa/guru, materi, asesmen, tugas, dan pengumuman di kelas ini akan terhapus permanen. Akun siswa dan guru tetap ada.",
       confirmLabel: "Hapus kelas",
     });
 
@@ -1576,7 +1576,7 @@ export default function HalamanDetailKelas() {
               }
             >
               <span>+</span>
-              Tambah Guru
+              Tambah Guru & Mapel
             </button>
           </div>
 
@@ -2189,13 +2189,11 @@ export default function HalamanDetailKelas() {
                 </span>
 
                 <h3>
-                  Tambah Guru
+                  Tambah Penugasan Guru
                 </h3>
 
                 <p>
-                  Pilih mata pelajaran
-                  untuk melihat guru yang
-                  tersedia.
+                  Pilih mapel, lalu pilih guru yang akan mengajarnya di kelas ini.
                 </p>
               </div>
 

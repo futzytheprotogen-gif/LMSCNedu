@@ -34,10 +34,25 @@ function FormulirBuatAsesmen() {
   const [pesanError, setPesanError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/guru/mapel")
-      .then((r) => r.json())
-      .then((data) => setDaftarMapel(data.data ?? []));
-  }, []);
+    let aktif = true;
+    const url = kelasIdAwal ? "/api/guru/kelas" : "/api/guru/mapel";
+    fetch(url)
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.pesan ?? "Gagal memuat mata pelajaran.");
+        const mapel = kelasIdAwal
+          ? (data.data ?? []).find((kelas: { id: string }) => kelas.id === kelasIdAwal)?.mapel ?? []
+          : data.data ?? [];
+        if (aktif) {
+          setDaftarMapel(mapel);
+          if (mapel.length === 1) setMapelId(mapel[0].id);
+        }
+      })
+      .catch((error: unknown) => {
+        if (aktif) setPesanError(error instanceof Error ? error.message : "Gagal memuat mata pelajaran.");
+      });
+    return () => { aktif = false; };
+  }, [kelasIdAwal]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();

@@ -54,10 +54,8 @@ interface Pengumuman {
   id: string;
   isi: string;
   createdAt: string;
-  guru: {
-    id: string;
-    nama: string;
-  };
+  guru: { id: string; nama: string };
+  mapel: { id: string; nama: string } | null;
 }
 
 interface DetailKelas {
@@ -82,6 +80,7 @@ export default function HalamanDetailKelasGuru() {
 
   const [isiPengumumanBaru, setIsiPengumumanBaru] =
     useState("");
+  const [mapelPengumumanId, setMapelPengumumanId] = useState("");
   const [sedangPosting, setSedangPosting] = useState(false);
 
   const [idDiedit, setIdDiedit] = useState<string | null>(
@@ -159,12 +158,14 @@ export default function HalamanDetailKelasGuru() {
         },
         body: JSON.stringify({
           kelasId,
+          mapelId: mapelPengumumanId || undefined,
           isi: isiPengumumanBaru.trim(),
         }),
       });
 
       if (response.ok) {
         setIsiPengumumanBaru("");
+        setMapelPengumumanId("");
         await muatDetail();
       }
     } catch (error) {
@@ -251,6 +252,13 @@ export default function HalamanDetailKelasGuru() {
         guru.mapel.id,
         guru.mapel.nama,
       ]) ?? []
+    ).entries()
+  );
+  const daftarMapelSaya = Array.from(
+    new Map(
+      kelas?.guru
+        .filter((guru) => guru.id === idGuruSaya)
+        .map((guru) => [guru.mapel.id, guru.mapel.nama]) ?? []
     ).entries()
   );
 
@@ -616,7 +624,7 @@ export default function HalamanDetailKelasGuru() {
                   </h2>
 
                   <p style={style.cardSubtitle}>
-                    Informasi untuk siswa kelas.
+                    Pengumuman yang kamu buat. Siswa tetap bisa melihat semua pengumuman kelas.
                   </p>
                 </div>
 
@@ -639,6 +647,20 @@ export default function HalamanDetailKelasGuru() {
                   rows={3}
                   style={style.textarea}
                 />
+
+                <label style={{ display: "block", marginTop: "8px", fontSize: "11px", fontWeight: 700 }}>
+                  Mapel pengumuman
+                  <select
+                    value={mapelPengumumanId}
+                    onChange={(event) => setMapelPengumumanId(event.target.value)}
+                    style={{ ...style.textarea, minHeight: "42px", marginTop: "4px", resize: "none" }}
+                  >
+                    <option value="">Umum (bukan mapel tertentu)</option>
+                    {daftarMapelSaya.map(([id, nama]) => (
+                      <option key={id} value={id}>{nama}</option>
+                    ))}
+                  </select>
+                </label>
 
                 <div style={style.postFooter}>
                   <span style={style.helperText}>
@@ -686,7 +708,7 @@ export default function HalamanDetailKelasGuru() {
                       color: WARNA.text,
                     }}
                   >
-                    Belum ada pengumuman
+                    Kamu belum membuat pengumuman di kelas ini
                   </strong>
 
                   <span
@@ -694,8 +716,7 @@ export default function HalamanDetailKelasGuru() {
                       color: WARNA.secondary,
                     }}
                   >
-                    Buat pengumuman pertama untuk
-                    kelas ini.
+                    Pengumuman dari guru lain tidak ditampilkan di sini.
                   </span>
                 </div>
               ) : (
@@ -804,6 +825,9 @@ export default function HalamanDetailKelasGuru() {
                             >
                               {p.isi}
                             </p>
+                            <span style={style.helperText}>
+                              Oleh {p.guru?.nama ?? "Guru"} · {p.mapel?.nama ?? "Umum"}
+                            </span>
 
                             {milikSaya && (
                               <div

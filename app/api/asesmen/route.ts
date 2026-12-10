@@ -51,11 +51,32 @@ export async function POST(request: NextRequest) {
     const body: BodyBuatAsesmen = await request.json().catch(() => ({}));
     const { judul, tipe, mapelId, durasiMenit, kelasIds } = body;
 
-    if (!judul?.trim() || !tipe || !mapelId) {
+    if (!judul?.trim() || !tipe || typeof mapelId !== "string" || !mapelId) {
       return NextResponse.json(
         { pesan: "judul, tipe, dan mapelId wajib diisi" },
         { status: 400 }
       );
+    }
+    if (kelasIds !== undefined && (!Array.isArray(kelasIds) || kelasIds.some((id) => typeof id !== "string"))) {
+      return NextResponse.json({ pesan: "Daftar kelas tidak valid." }, { status: 400 });
+    }
+    const kelasIdsUnik = Array.from(new Set(kelasIds ?? []));
+    const mapelDiampu = await db.guruMapel.findFirst({
+      where: { guruId: sesi.userId, mapelId },
+    });
+    if (!mapelDiampu) {
+      return NextResponse.json({ pesan: "Kamu tidak mengampu mapel tersebut." }, { status: 403 });
+    }
+    if (kelasIdsUnik.length) {
+      const jumlahKelasValid = await db.kelasGuru.count({
+        where: { guruId: sesi.userId, mapelId, kelasId: { in: kelasIdsUnik } },
+      });
+      if (jumlahKelasValid !== kelasIdsUnik.length) {
+        return NextResponse.json(
+          { pesan: "Kamu tidak mengajar mapel ini di semua kelas yang dipilih." },
+          { status: 403 }
+        );
+      }
     }
 
     const asesmenBaru = await db.asesmen.create({
@@ -66,8 +87,8 @@ export async function POST(request: NextRequest) {
         guruId: sesi.userId,
         durasiMenit: durasiMenit ?? null,
         status: "PROSES",
-        kelasTujuan: kelasIds?.length
-          ? { create: kelasIds.map((kelasId) => ({ kelasId })) }
+        kelasTujuan: kelasIdsUnik.length
+          ? { create: kelasIdsUnik.map((kelasId) => ({ kelasId })) }
           : undefined,
       },
     });

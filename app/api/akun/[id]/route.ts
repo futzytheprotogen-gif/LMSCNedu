@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { wajibAdminSaja, tanganiErrorRbac } from "@/lib/rbac";
+import { sinkronkanAnggotaKelasRombel } from "@/lib/kelasRombel";
 
 interface KonteksRute {
   params: Promise<{ id: string }>;
@@ -106,18 +107,31 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
         }
       }
 
-      const siswaTerupdate = await db.siswa.update({
-        where: { id },
-        data: {
-          nama: body.nama?.trim(),
-          deskripsi: body.deskripsi?.trim(),
-          fotoProfil: body.fotoProfil,
-          jenisKelamin: body.jenisKelamin,
-          email: body.email,
-          rombelId: body.rombelId,
-          nis: nisBigInt,
-          tanggalLahir: body.tanggalLahir ? new Date(body.tanggalLahir) : undefined,
-        },
+      const siswaTerupdate = await db.$transaction(async (tx) => {
+        const siswaSebelumnya = await tx.siswa.findUniqueOrThrow({
+          where: { id },
+          select: { rombelId: true },
+        });
+        const siswa = await tx.siswa.update({
+          where: { id },
+          data: {
+            nama: body.nama?.trim(),
+            deskripsi: body.deskripsi?.trim(),
+            fotoProfil: body.fotoProfil,
+            jenisKelamin: body.jenisKelamin,
+            email: body.email,
+            rombelId: body.rombelId,
+            nis: nisBigInt,
+            tanggalLahir: body.tanggalLahir ? new Date(body.tanggalLahir) : undefined,
+          },
+        });
+        await sinkronkanAnggotaKelasRombel(
+          tx,
+          siswa.id,
+          siswaSebelumnya.rombelId,
+          siswa.rombelId
+        );
+        return siswa;
       });
       return NextResponse.json({
         data: { ...siswaTerupdate, nis: siswaTerupdate.nis.toString() },

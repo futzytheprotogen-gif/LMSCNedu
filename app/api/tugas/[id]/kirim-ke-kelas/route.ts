@@ -17,19 +17,25 @@ export async function POST(request: NextRequest, { params }: KonteksRute) {
       return NextResponse.json({ pesan: "Tugas tidak ditemukan" }, { status: 404 });
     }
     wajibGuruPemilik(sesi, tugas.guruId);
+    if (!tugas.mapelId) {
+      return NextResponse.json(
+        { pesan: "Tugas ini belum memiliki mapel. Edit tugas dan pilih mapel sebelum mengirim." },
+        { status: 400 }
+      );
+    }
 
     const body = await request.json().catch(() => null);
     const kelasId = body?.kelasId as string | undefined;
-    if (!kelasId) {
+    if (typeof kelasId !== "string" || !kelasId) {
       return NextResponse.json({ pesan: "kelasId wajib diisi" }, { status: 400 });
     }
 
     const mengajarDiKelas = await db.kelasGuru.findFirst({
-      where: { kelasId, guruId: sesi.userId },
+      where: { kelasId, guruId: sesi.userId, mapelId: tugas.mapelId },
     });
     if (!mengajarDiKelas) {
       return NextResponse.json(
-        { pesan: "Kamu tidak mengajar di kelas ini" },
+        { pesan: "Kamu tidak mengajar mapel tugas ini di kelas tersebut" },
         { status: 403 }
       );
     }

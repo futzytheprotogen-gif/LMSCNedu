@@ -27,6 +27,7 @@ interface Soal {
 interface KelasRingkas {
   id: string;
   judul: string;
+  mapel: { id: string; nama: string }[];
 }
 
 interface DetailAsesmen {
@@ -403,11 +404,15 @@ export default function HalamanDetailAsesmen() {
 
     return kelasSaya.filter(
       (k) =>
-        !asesmen.kelasTujuan.some(
-          (kt) => kt.id === k.id
-        )
+        k.mapel.some((mapel) => mapel.id === asesmen.mapel.id) &&
+        !asesmen.kelasTujuan.some((kt) => kt.id === k.id)
     );
   }, [asesmen, kelasSaya]);
+
+  const kelasDenganMapel = useMemo(
+    () => kelasSaya.filter((kelas) => kelas.mapel.some((mapel) => mapel.id === asesmen?.mapel.id)),
+    [asesmen, kelasSaya]
+  );
 
   const jumlahSoalObjektif = useMemo(() => {
     if (!asesmen) return 0;
@@ -1508,12 +1513,15 @@ export default function HalamanDetailAsesmen() {
                 </div>
 
                 <strong>
-                  Semua kelas sudah ditambahkan
+                  {kelasDenganMapel.length === 0
+                    ? "Belum ada kelas yang ditugaskan untuk mapel ini"
+                    : "Semua kelas mapel ini sudah ditambahkan"}
                 </strong>
 
                 <p>
-                  Tidak ada kelas lain yang dapat
-                  dipilih.
+                  {kelasDenganMapel.length === 0
+                    ? "Kelas hanya dapat dipilih jika kamu mengajar mapel ini di kelas tersebut."
+                    : "Tidak ada kelas lain yang dapat dipilih."}
                 </p>
               </div>
             ) : (

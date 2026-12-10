@@ -1,51 +1,45 @@
 "use client";
 
-import { useState } from "react";
 import styles from "./ModalKelas.module.css";
 
 type Props = {
   terbuka: boolean;
   sedangProses: boolean;
   pesanError: string | null;
+  rombel: {
+    id: string;
+    label: string;
+    jumlahSiswa: number;
+    kelasId: string | null;
+    dipilih: boolean;
+  }[];
   onTutup: () => void;
-  onSubmit: (data: {
-    judul: string;
-    deskripsi: string;
-  }) => void;
+  onSubmit: () => void;
+  onToggleRombel: (id: string) => void;
+  onToggleSemuaRombel: (dipilih: boolean) => void;
 };
 
-export default function ModalKelas(props: Props) {
-  if (!props.terbuka) return null;
-  return <ModalKelasTerbuka {...props} />;
-}
-
-function ModalKelasTerbuka({
+export default function ModalKelas({
+  terbuka,
   sedangProses,
   pesanError,
+  rombel,
   onTutup,
   onSubmit,
+  onToggleRombel,
+  onToggleSemuaRombel,
 }: Props) {
-  const [judul, setJudul] = useState("");
-  const [deskripsi, setDeskripsi] = useState("");
+  if (!terbuka) return null;
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!judul.trim()) return;
-
-    onSubmit({
-      judul: judul.trim(),
-      deskripsi: deskripsi.trim(),
-    });
-  }
+  const rombelTerpilih = rombel.filter((item) => item.dipilih && !item.kelasId).length;
+  const semuaRombelTerpilih = rombel.every((item) => item.kelasId || item.dipilih);
 
   return (
     <div className={styles.overlay} onMouseDown={onTutup}>
       <div
         className={styles.modal}
-        onMouseDown={(e) => e.stopPropagation()}
+        onMouseDown={(event) => event.stopPropagation()}
       >
-        {/* HEADER */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <div className={styles.iconWrapper}>
@@ -61,12 +55,10 @@ function ModalKelasTerbuka({
                 <path d="M9 10h5" />
               </svg>
             </div>
-
             <div>
-              <h2 className={styles.title}>Buat Kelas</h2>
-
+              <h2 className={styles.title}>Tambah Kelas dari Rombel</h2>
               <p className={styles.subtitle}>
-                Tambahkan kelas baru ke sistem LMS
+                Pilih rombel untuk membuat kelas pembelajaran
               </p>
             </div>
           </div>
@@ -89,108 +81,72 @@ function ModalKelasTerbuka({
           </button>
         </div>
 
-        {/* DIVIDER */}
         <div className={styles.divider} />
 
-        {/* FORM */}
-        <form onSubmit={handleSubmit}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
           <div className={styles.body}>
-            <div className={styles.sectionLabel}>
-              INFORMASI KELAS
-            </div>
+            <div className={styles.sectionLabel}>PILIH ROMBEL</div>
+            <p className={styles.bulkDescription}>
+              Siswa di dalam rombel akan otomatis dimasukkan ke kelasnya.
+              Rombel yang sudah memiliki kelas tidak bisa dipilih lagi.
+            </p>
 
-            {/* JUDUL */}
-            <div className={styles.formGroup}>
-              <label htmlFor="judul">
-                Judul Kelas
-                <span>*</span>
-              </label>
-
-              <div
-                className={`${styles.inputWrapper} ${
-                  judul ? styles.inputFilled : ""
-                }`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                >
-                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" />
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                </svg>
-
-                <input
-                  id="judul"
-                  type="text"
-                  value={judul}
-                  onChange={(e) => setJudul(e.target.value)}
-                  placeholder="Contoh: XI PPLG 1"
-                  maxLength={100}
-                  autoFocus
-                />
-              </div>
-
-              <p className={styles.helper}>
-                Gunakan nama yang mudah dikenali oleh guru dan siswa.
-              </p>
-            </div>
-
-            {/* DESKRIPSI */}
-            <div className={styles.formGroup}>
-              <div className={styles.labelRow}>
-                <label htmlFor="deskripsi">
-                  Deskripsi
-                  <small>Opsional</small>
-                </label>
-
-                <span className={styles.counter}>
-                  {deskripsi.length}/300
-                </span>
-              </div>
-
-              <textarea
-                id="deskripsi"
-                value={deskripsi}
-                onChange={(e) => setDeskripsi(e.target.value)}
-                placeholder="Jelaskan secara singkat tentang kelas ini..."
-                maxLength={300}
-                rows={5}
-              />
-
-              <p className={styles.helper}>
-                Deskripsi dapat membantu pengguna memahami tujuan kelas.
-              </p>
-            </div>
-
-            {/* INFO */}
-            <div className={styles.infoBox}>
-              <div className={styles.infoIcon}>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" />
-                  <path d="M12 10v6" />
-                  <path d="M12 7h.01" />
-                </svg>
-              </div>
-
+            <div className={styles.rombelSelectionActions}>
+              <span>{rombelTerpilih} dipilih</span>
               <div>
-                <strong>Kelas akan langsung tersedia</strong>
-
-                <p>
-                  Setelah dibuat, kelas dapat dikelola melalui
-                  halaman detail kelas.
-                </p>
+                <button
+                  type="button"
+                  onClick={() => onToggleSemuaRombel(true)}
+                  disabled={semuaRombelTerpilih || !rombel.some((item) => !item.kelasId)}
+                >
+                  Pilih semua
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleSemuaRombel(false)}
+                  disabled={!rombel.some((item) => item.dipilih)}
+                >
+                  Kosongkan
+                </button>
               </div>
             </div>
+
+            <div className={styles.rombelList}>
+              {rombel.length === 0 ? (
+                <p className={styles.helper}>Belum ada data rombel.</p>
+              ) : (
+                rombel.map((item) => (
+                  <label className={styles.rombelItem} key={item.id}>
+                    <input
+                      type="checkbox"
+                      checked={item.dipilih}
+                      disabled={Boolean(item.kelasId)}
+                      onChange={() => onToggleRombel(item.id)}
+                      aria-label={`Pilih rombel ${item.label}`}
+                    />
+                    <span className={styles.rombelLabel}>
+                      <strong>{item.label}</strong>
+                      <small>{item.jumlahSiswa} siswa</small>
+                    </span>
+                    <small className={styles.rombelStatus}>
+                      {item.kelasId ? "Kelas sudah ada" : "Akan dibuat"}
+                    </small>
+                  </label>
+                ))
+              )}
+            </div>
+
+            <p className={styles.helper}>
+              {rombelTerpilih} kelas baru akan dibuat.
+            </p>
 
             {pesanError && (
-              <div className={styles.errorBox}>
+              <div className={styles.errorBox} role="alert">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -201,13 +157,11 @@ function ModalKelasTerbuka({
                   <path d="M12 8v5" />
                   <path d="M12 16h.01" />
                 </svg>
-
                 <span>{pesanError}</span>
               </div>
             )}
           </div>
 
-          {/* FOOTER */}
           <div className={styles.footer}>
             <button
               type="button"
@@ -217,21 +171,20 @@ function ModalKelasTerbuka({
             >
               Batal
             </button>
-
             <button
               type="submit"
               className={styles.submitButton}
-              disabled={!judul.trim() || sedangProses}
+              disabled={sedangProses || rombelTerpilih === 0}
             >
               {sedangProses ? (
                 <>
                   <span className={styles.spinner} />
-                  Membuat...
+                  Membuat kelas...
                 </>
               ) : (
                 <>
                   <span>+</span>
-                  Buat Kelas
+                  Buat {rombelTerpilih} Kelas
                 </>
               )}
             </button>

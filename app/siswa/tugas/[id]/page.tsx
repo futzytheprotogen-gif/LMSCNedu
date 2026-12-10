@@ -20,6 +20,7 @@ interface DetailTugas {
   bolehKumpul: boolean;
   createdAt: string;
   guru: { id: string; nama: string };
+  mapel: { id: string; nama: string } | null;
   kelasTujuan: { id: string; judul: string }[];
   submission: {
     fileUrl: string;
@@ -128,6 +129,7 @@ export default function DetailTugasSiswa() {
               <h1 style={styles.title}>{tugas.judul}</h1>
               <div style={styles.meta}>
                 <span>👤 {tugas.guru.nama}</span>
+                <span>📚 {tugas.mapel?.nama ?? "Mapel belum ditandai"}</span>
                 <span>
                   📅{" "}
                   {tanggal.toLocaleDateString("id-ID", {

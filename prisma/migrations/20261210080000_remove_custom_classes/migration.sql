@@ -1,0 +1,5 @@
+DELETE FROM `kelas`
+WHERE `rombelId` IS NULL;
+
+ALTER TABLE `kelas`
+    MODIFY COLUMN `rombelId` VARCHAR(191) NOT NULL;

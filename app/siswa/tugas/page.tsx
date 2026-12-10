@@ -23,6 +23,7 @@ interface TugasSiswa {
   deadlineSusulan: string | null;
   statusDeadline: "TANPA_DEADLINE" | "TERBUKA" | "SUSULAN" | "TUTUP";
   guru: { id: string; nama: string };
+  mapel: { id: string; nama: string } | null;
   kelasTujuan: KelasRingkas[];
   dikirimAt: string;
   submission: {
@@ -225,6 +226,7 @@ function KartuTugas({ t, onBuka }: { t: TugasSiswa; onBuka: () => void }) {
 
         <div className={responsive.taskMeta} style={styles.taskMeta}>
           <span>👤 {t.guru.nama}</span>
+          <span>📚 {t.mapel?.nama ?? "Mapel belum ditandai"}</span>
           <span>
             📅{" "}
             {tanggal.toLocaleDateString("id-ID", {
