@@ -27,7 +27,7 @@
 .search > span { font-size: 17px; }
 .search input { width: 100%; min-width: 0; border: 0; outline: none; color: var(--master-text); background: transparent; font: 9px "IBM Plex Sans", sans-serif; }
 .tableWrap { min-width: 0; overflow-x: auto; border: 1px solid var(--master-line); border-radius: 7px; }
-.tableWrap table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; }
+.tableWrap table { width: 100%; min-width: 820px; border-collapse: collapse; text-align: left; }
 .tableWrap th { height: 34px; padding: 0 11px; color: var(--master-muted); background: var(--master-panel); font: 700 8px "IBM Plex Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .tableWrap td { padding: 10px 11px; border-top: 1px solid var(--master-line); color: var(--master-text); font-size: 9px; vertical-align: middle; }
 .identity { display: flex; align-items: center; gap: 9px; }
@@ -42,7 +42,12 @@
 .rowActions { display: flex; align-items: center; gap: 6px; }
 .updateButton, .deleteButton { min-height: 28px; padding: 0 8px; border: 1px solid var(--master-line); border-radius: 5px; color: var(--master-text); background: var(--master-surface); font-size: 8px; font-weight: 650; white-space: nowrap; cursor: pointer; }
 .updateButton:hover:not(:disabled) { border-color: var(--master-accent); color: var(--master-accent); }
-.updateButton:disabled { opacity: .45; cursor: not-allowed; }
+.deleteButton { border-color: #70413f; color: #ffaaa4; background: #281719; }
+.deleteButton:hover:not(:disabled) { border-color: #d65b57; color: #fff; background: #78312f; }
+.updateButton:disabled, .deleteButton:disabled { opacity: .45; cursor: not-allowed; }
+.accountStatus { display: inline-flex; min-height: 22px; align-items: center; padding: 0 8px; border: 1px solid; border-radius: 999px; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.statusActive { border-color: #31515c; color: #74def8; background: #10202a; }
+.statusBanned { border-color: #69413a; color: #ffd1c6; background: #211511; }
 .protected { padding: 5px 7px; border: 1px solid #e2d5ef; border-radius: 5px; color: #7957a9; font: 700 7px "IBM Plex Sans", sans-serif; letter-spacing: .08em; }
 .empty { display: grid; min-height: 110px; place-items: center; color: var(--master-muted); font-size: 10px; }
 .footnote { margin: 10px 0 0; color: var(--master-muted); font-size: 8px; line-height: 1.6; }
@@ -68,16 +73,20 @@
   .tableWrap td:nth-child(1) { grid-column: 1 / -1; border-top: 0; }
   .tableWrap td:nth-child(1)::before { content: "Administrator"; }
   .tableWrap td:nth-child(2)::before { content: "Role"; }
-  .tableWrap td:nth-child(3)::before { content: "Dibuat"; }
-  .tableWrap td:nth-child(4) { grid-column: 1 / -1; }
-  .tableWrap td:nth-child(4)::before { content: "Aksi"; }
+  .tableWrap td:nth-child(3)::before { content: "Status"; }
+  .tableWrap td:nth-child(4)::before { content: "Dibuat"; }
+  .tableWrap td:nth-child(5) { grid-column: 1 / -1; }
+  .tableWrap td:nth-child(5)::before { content: "Aksi"; }
   .identity { min-width: 0; }
   .identity > div { min-width: 0; }
   .identity strong, .identity small { overflow-wrap: anywhere; }
   .roleSelect { min-width: 0; max-width: 100%; }
   .date { white-space: normal; }
-  .rowActions, .rowActions button, .rowActions .protected { width: 100%; box-sizing: border-box; justify-content: center; }
-  .updateButton { min-height: 34px; }
+  .rowActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .rowActions button, .rowActions .protected { width: 100%; box-sizing: border-box; justify-content: center; }
+  .rowActions button { min-height: 34px; }
+  .rowActions .protected { grid-column: 1 / -1; text-align: center; }
+  .accountStatus { justify-self: start; }
   .footnote { overflow-wrap: anywhere; font-size: 8px; }
 }
 
@@ -110,6 +119,9 @@
 .masterRole { color: #d0b1ff; font-family: Consolas, monospace; }
 .updateButton { border-color: #49314f; border-radius: 1px; color: #d5c8de; background: #171020; font-family: Consolas, monospace; }
 .updateButton:hover:not(:disabled) { border-color: var(--master-accent); color: var(--master-accent); }
+.deleteButton { border-color: #70413f; border-radius: 1px; color: #ffaaa4; background: #281719; font-family: Consolas, monospace; }
+.deleteButton:hover:not(:disabled) { border-color: #d65b57; color: #fff; background: #78312f; }
+.accountStatus { border-radius: 1px; font-family: Consolas, monospace; }
 .protected { border-color: #51426b; border-radius: 1px; color: #d0b1ff; }
 .empty, .footnote { color: #ad9db6; }
 :global(:root[data-theme="light"]) .header p, :global(:root[data-theme="light"]) .formHeading > span, :global(:root[data-theme="light"]) .identity small, :global(:root[data-theme="light"]) .date, :global(:root[data-theme="light"]) .empty, :global(:root[data-theme="light"]) .footnote { color: var(--master-muted) !important; }
@@ -119,5 +131,8 @@
 :global(:root[data-theme="light"]) .tableWrap th { color: var(--master-muted); background: var(--master-panel); }
 :global(:root[data-theme="light"]) .identity strong { color: var(--master-text); }
 :global(:root[data-theme="light"]) .updateButton { border-color: var(--master-line); color: var(--master-text); background: var(--master-surface); }
+:global(:root[data-theme="light"]) .deleteButton { border-color: #efc7c2; color: #a33d34; background: #fff6f4; }
+:global(:root[data-theme="light"]) .statusActive { border-color: #bfe8f0; color: #17687d; background: #e9f9fc; }
+:global(:root[data-theme="light"]) .statusBanned { border-color: #efc7c2; color: #a33d34; background: #fff6f4; }
 @keyframes admins-arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .page { animation: none; } }

@@ -111,6 +111,56 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (
+    !isApi &&
+    sesi &&
+    (sesi.role === "ADMIN" || sesi.role === "KEPSEK" || sesi.role === "KURIKULUM")
+  ) {
+    try {
+      const akun = await db.admin.findFirst({
+        where: { id: sesi.userId, role: sesi.role, aktif: true },
+        select: { id: true },
+      });
+      if (!akun) {
+        const sedangMenyamar = sesi.actingAs && sesi.masterActorId;
+        if (isApi) {
+          const response = NextResponse.json(
+            { pesan: "Sesi tidak valid atau akun dinonaktifkan." },
+            { status: 401 }
+          );
+          if (sedangMenyamar) {
+            response.cookies.set(NAMA_COOKIE_AKSES_MASTER, "", {
+              httpOnly: true,
+              secure: process.env.NODE_ENV === "production",
+              sameSite: "lax",
+              path: "/",
+              maxAge: 0,
+            });
+          }
+          return response;
+        }
+        if (sedangMenyamar) {
+          const response = NextResponse.redirect(new URL("/master", request.url));
+          response.cookies.set(NAMA_COOKIE_AKSES_MASTER, "", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+            maxAge: 0,
+          });
+          return response;
+        }
+        return NextResponse.redirect(new URL("/login", request.url));
+      }
+    } catch (error) {
+      console.error("Gagal memeriksa status akun administrator:", error);
+      if (isApi) {
+        return NextResponse.json({ pesan: "Status akun belum dapat diverifikasi." }, { status: 503 });
+      }
+      return new NextResponse("Status akun belum dapat diverifikasi.", { status: 503 });
+    }
+  }
+
   // Belum login / token invalid & kadaluarsa -> paksa ke /login
   if (!sesi) {
     if (isApi) {

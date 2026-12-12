@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import styles from "./page.module.css";
 
 type RoleKelola = "ADMIN" | "KEPSEK" | "KURIKULUM" | "MASTER_ADMIN";
@@ -11,6 +12,7 @@ interface AkunAdmin {
   email: string;
   nama: string;
   role: RoleKelola;
+  aktif: boolean;
   createdAt: string;
 }
 
@@ -22,6 +24,7 @@ const LABEL_ROLE: Record<RoleKelola, string> = {
 };
 
 export default function KelolaAdministrator() {
+  const konfirmasi = useAppConfirm();
   const [akun, setAkun] = useState<AkunAdmin[]>([]);
   const [roleDraft, setRoleDraft] = useState<Record<string, RoleBawahan>>({});
   const [memuat, setMemuat] = useState(true);
@@ -64,7 +67,10 @@ export default function KelolaAdministrator() {
   const akunTerfilter = useMemo(() => {
     const kata = pencarian.trim().toLowerCase();
     return akun.filter((item) =>
-      !kata || `${item.nama} ${item.email} ${LABEL_ROLE[item.role]}`.toLowerCase().includes(kata)
+      !kata ||
+      `${item.nama} ${item.email} ${LABEL_ROLE[item.role]} ${item.aktif ? "aktif" : "diblokir"}`
+        .toLowerCase()
+        .includes(kata)
     );
   }, [akun, pencarian]);
 
@@ -117,13 +123,72 @@ export default function KelolaAdministrator() {
     }
   }
 
+  async function ubahStatus(item: AkunAdmin) {
+    const aktifBerikutnya = !item.aktif;
+    const disetujui = await konfirmasi({
+      title: aktifBerikutnya ? "Aktifkan administrator?" : "Blokir administrator?",
+      message: aktifBerikutnya
+        ? `Akun ${item.nama} dapat login dan menggunakan role ${LABEL_ROLE[item.role]} kembali.`
+        : `Akun ${item.nama} akan langsung kehilangan akses, termasuk sesi yang sedang aktif.`,
+      confirmLabel: aktifBerikutnya ? "Aktifkan akun" : "Blokir akun",
+      cancelLabel: "Batal",
+      tone: aktifBerikutnya ? "primary" : "danger",
+    });
+    if (!disetujui) return;
+
+    setSedangProses(item.id);
+    setPesanError(null);
+    setPesanSukses(null);
+    try {
+      const response = await fetch(`/api/master/admins/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aktif: aktifBerikutnya }),
+      });
+      const hasil = await response.json();
+      if (!response.ok) throw new Error(hasil.pesan ?? "Status akun gagal diubah.");
+      setPesanSukses(`Akun ${item.nama} ${aktifBerikutnya ? "diaktifkan" : "diblokir"}.`);
+      await muatAkun();
+    } catch (error) {
+      setPesanError(error instanceof Error ? error.message : "Terjadi kesalahan saat mengubah status akun.");
+    } finally {
+      setSedangProses(null);
+    }
+  }
+
+  async function hapusAkun(item: AkunAdmin) {
+    const disetujui = await konfirmasi({
+      title: "Hapus akun administrator?",
+      message: `Akun ${item.nama} (${item.email}) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
+      confirmLabel: "Hapus permanen",
+      cancelLabel: "Batal",
+      tone: "danger",
+    });
+    if (!disetujui) return;
+
+    setSedangProses(item.id);
+    setPesanError(null);
+    setPesanSukses(null);
+    try {
+      const response = await fetch(`/api/master/admins/${item.id}`, { method: "DELETE" });
+      const hasil = await response.json();
+      if (!response.ok) throw new Error(hasil.pesan ?? "Akun administrator gagal dihapus.");
+      setPesanSukses(`Akun ${item.nama} berhasil dihapus.`);
+      await muatAkun();
+    } catch (error) {
+      setPesanError(error instanceof Error ? error.message : "Terjadi kesalahan saat menghapus akun.");
+    } finally {
+      setSedangProses(null);
+    }
+  }
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <div>
           <div className={styles.breadcrumb}>MASTER CONTROL <span>/</span> ADMINISTRATOR</div>
           <h1>Akses administrator</h1>
-          <p>Kelola akses admin, kepala sekolah, dan kurikulum. Akun Master Admin dilindungi dari perubahan di panel ini.</p>
+          <p>Kelola role, blokir, atau hapus akun admin, kepala sekolah, dan kurikulum. Akun Master Admin dilindungi dari perubahan di panel ini.</p>
         </div>
         <button className={styles.createButton} onClick={() => setFormTerbuka((terbuka) => !terbuka)} type="button">
           {formTerbuka ? "Tutup formulir" : "+ Administrator"}
@@ -154,7 +219,7 @@ export default function KelolaAdministrator() {
         {memuat ? <div className={styles.empty}>Memuat akun administrator…</div> : akunTerfilter.length ? (
           <div className={styles.tableWrap}>
             <table>
-              <thead><tr><th>Administrator</th><th>Role</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Administrator</th><th>Role</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
               <tbody>
                 {akunTerfilter.map((item) => {
                   const master = item.role === "MASTER_ADMIN";
@@ -168,9 +233,12 @@ export default function KelolaAdministrator() {
                           </select>
                         )}
                       </td>
+                      <td><span className={`${styles.accountStatus} ${item.aktif ? styles.statusActive : styles.statusBanned}`}>{item.aktif ? "Aktif" : "Diblokir"}</span></td>
                       <td className={styles.date}>{new Date(item.createdAt).toLocaleDateString("id-ID", { dateStyle: "medium" })}</td>
                       <td><div className={styles.rowActions}>
                         {!master && <button className={styles.updateButton} disabled={sedangProses === item.id || roleDraft[item.id] === item.role} onClick={() => void simpanRole(item)} type="button">{sedangProses === item.id ? "..." : "Simpan role"}</button>}
+                        {!master && <button className={styles.updateButton} disabled={sedangProses === item.id} onClick={() => void ubahStatus(item)} type="button">{item.aktif ? "Blokir" : "Aktifkan"}</button>}
+                        {!master && <button className={styles.deleteButton} disabled={sedangProses === item.id} onClick={() => void hapusAkun(item)} type="button">Hapus</button>}
                         {master && <span className={styles.protected}>TERKUNCI</span>}
                       </div></td>
                     </tr>
@@ -180,7 +248,7 @@ export default function KelolaAdministrator() {
             </table>
           </div>
         ) : <div className={styles.empty}>Tidak ada administrator yang cocok.</div>}
-        <p className={styles.footnote}>Setiap pembuatan dan perubahan role dicatat dalam Jejak Keamanan. Akun Master Admin dikelola melalui environment dan tidak dapat diubah dari konsol ini.</p>
+        <p className={styles.footnote}>Pembuatan, perubahan role, blokir, dan penghapusan akun dicatat dalam Jejak Keamanan. Akun Master Admin dikelola melalui environment dan tidak dapat diubah dari konsol ini.</p>
       </section>
     </div>
   );

@@ -65,7 +65,9 @@ export async function POST(request: NextRequest) {
   try {
     if (tipeAkun === "ADMIN") {
       const akun = await db.admin.findUnique({ where: { email: identifier } });
-      if (!akun) return NextResponse.json({ pesan: PESAN_GAGAL_LOGIN }, { status: 401 });
+      if (!akun || !akun.aktif) {
+        return NextResponse.json({ pesan: PESAN_GAGAL_LOGIN }, { status: 401 });
+      }
 
       const passwordCocok = await verifikasiPassword(password, akun.password);
       if (!passwordCocok) {

@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     const master = await wajibMasterAdmin(request);
     const [admins, guru, siswa] = await Promise.all([
       db.admin.findMany({
-        where: { role: { in: ["ADMIN", "KEPSEK", "KURIKULUM"] } },
+        where: { role: { in: ["ADMIN", "KEPSEK", "KURIKULUM"] }, aktif: true },
         select: { id: true, nama: true, email: true, role: true },
         orderBy: { nama: "asc" },
       }),
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     let target: { id: string; nama: string; role: RoleAplikasi } | null = null;
     if (role === "ADMIN" || role === "KEPSEK" || role === "KURIKULUM") {
       const account = await db.admin.findFirst({
-        where: { id: userId, role },
+        where: { id: userId, role, aktif: true },
         select: { id: true, nama: true },
       });
       if (account) target = { ...account, role };

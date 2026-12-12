@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     await wajibMasterAdmin(request);
     const daftar = await db.admin.findMany({
       orderBy: [{ role: "asc" }, { nama: "asc" }],
-      select: { id: true, email: true, nama: true, role: true, createdAt: true },
+      select: { id: true, email: true, nama: true, role: true, aktif: true, createdAt: true },
     });
     return NextResponse.json({ data: daftar });
   } catch (error) {
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     const akun = await db.$transaction(async (tx) => {
       const created = await tx.admin.create({
         data: { email, nama, role, password: await hashPassword(password) },
-        select: { id: true, email: true, nama: true, role: true, createdAt: true },
+        select: { id: true, email: true, nama: true, role: true, aktif: true, createdAt: true },
       });
       await tx.securityAuditLog.create({
         data: {

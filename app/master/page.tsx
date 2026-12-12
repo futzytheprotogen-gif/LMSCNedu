@@ -25,6 +25,9 @@ const LABEL_AKSI: Record<string, string> = {
   MAINTENANCE_DISABLED: "Website diaktifkan kembali",
   ADMIN_ACCOUNT_CREATED: "Akun administrator dibuat",
   ADMIN_ROLE_CHANGED: "Role administrator diubah",
+  ADMIN_ACCOUNT_BANNED: "Akun administrator diblokir",
+  ADMIN_ACCOUNT_UNBANNED: "Akun administrator diaktifkan",
+  ADMIN_ACCOUNT_DELETED: "Akun administrator dihapus",
 };
 
 export default function MasterDashboard() {

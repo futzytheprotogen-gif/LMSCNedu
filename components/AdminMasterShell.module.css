@@ -190,8 +190,11 @@
   .topbar { padding: 0 15px; }
   .menuToggle { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--master-line); border-radius: 7px; color: var(--master-text); background: transparent; font-size: 18px; cursor: pointer; }
   .secureBadge { display: none; }
-  .sidebar { z-index: 60; width: min(280px, 84vw); transform: translateX(-102%); transition: transform 180ms ease; }
+  .sidebar { top: 0; bottom: auto; z-index: 60; box-sizing: border-box; width: min(280px, 84vw); height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; padding-top: 62px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; transform: translateX(-102%); transition: transform 180ms ease; }
   .sidebarOpen { transform: translateX(0); }
+  .sideHeading { flex: 0 0 auto; }
+  .navigation { flex: 0 0 auto; overflow: visible; }
+  .sideFooter { margin-top: 0; }
   .closeMenu { display: grid; width: 28px; height: 28px; place-items: center; margin-left: auto; border: 0; color: var(--master-muted); background: transparent; font-size: 20px; cursor: pointer; }
   .scrim { position: fixed; z-index: 55; inset: 62px 0 0; border: 0; background: rgb(5 15 22 / 42%); }
   .content { width: 100%; margin-left: 0; }

@@ -7,6 +7,7 @@ import {
   type PayloadSesi,
   type RoleAplikasi,
 } from "./auth";
+import { db } from "./db";
 
 // ------------------------------------------------------------
 // Ringkasan aturan akses (lihat area /areas/project-lms-sekolah.md
@@ -48,7 +49,8 @@ export async function ambilSesi(
   const token = request.cookies.get(NAMA_COOKIE_SESI)?.value;
   if (!token) return null;
   const sesi = await verifikasiToken(token);
-  if (!sesi || sesi.role !== "MASTER_ADMIN") return sesi;
+  if (!sesi) return null;
+  if (sesi.role !== "MASTER_ADMIN") return await pastikanAkunAdminAktif(sesi);
 
   const pathname = request.nextUrl.pathname;
   if (
@@ -70,7 +72,19 @@ export async function ambilSesi(
     return sesi;
   }
 
-  return sesiAkses;
+  return await pastikanAkunAdminAktif(sesiAkses);
+}
+
+async function pastikanAkunAdminAktif(sesi: PayloadSesi): Promise<PayloadSesi | null> {
+  if (sesi.role !== "ADMIN" && sesi.role !== "KEPSEK" && sesi.role !== "KURIKULUM") {
+    return sesi;
+  }
+
+  const akun = await db.admin.findFirst({
+    where: { id: sesi.userId, role: sesi.role, aktif: true },
+    select: { id: true },
+  });
+  return akun ? sesi : null;
 }
 
 // Dipakai di awal tiap route handler yang butuh login (hampir semua,

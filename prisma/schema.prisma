@@ -91,6 +91,7 @@ model Admin {
   password   String
   nama       String
   role       RoleAdmin
+  aktif      Boolean   @default(true)
   fotoProfil String?
   deskripsi  String?
   createdAt  DateTime  @default(now())

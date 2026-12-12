@@ -32,6 +32,22 @@ export default function AdminMasterShell({ children }: { children: ReactNode }) 
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!menuTerbuka) return;
+
+    const overflowSebelumnya = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function tutupDenganEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuTerbuka(false);
+    }
+    window.addEventListener("keydown", tutupDenganEscape);
+
+    return () => {
+      document.body.style.overflow = overflowSebelumnya;
+      window.removeEventListener("keydown", tutupDenganEscape);
+    };
+  }, [menuTerbuka]);
+
   async function keluar() {
     const disetujui = await konfirmasi({
       title: "Akhiri sesi Master Admin?",
