@@ -11,7 +11,7 @@ import bcrypt from "bcryptjs";
 // - "jose" untuk sign/verify JWT -> memang didesain buat Edge Runtime
 // - "bcryptjs" untuk hash/compare password -> pure JavaScript, aman
 //
-// Query ke database (cari akun berdasarkan email/NIK/NIS, dsb) TIDAK
+// Query ke database (cari akun berdasarkan email/NIP/NIS, dsb) TIDAK
 // boleh ditaruh di sini. Itu dilakukan langsung di
 // app/api/auth/route.ts (jalan di Node.js runtime), yang boleh
 // import lib/db.ts. middleware.ts sendiri cukup import

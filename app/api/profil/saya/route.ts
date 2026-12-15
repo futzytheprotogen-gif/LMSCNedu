@@ -5,7 +5,7 @@ import { wajibLogin, tanganiErrorRbac } from "@/lib/rbac";
 // ------------------------------------------------------------
 // GET /api/profil/saya — profil lengkap milik sendiri, buat semua
 // role (Admin/Kepsek/Kurikulum/Guru/Siswa). Field yang dikunci
-// (email, NIS/NIK, jurusan) TETAP ikut dibalikin di sini (biar
+// (email, NIS/NIP, jurusan) TETAP ikut dibalikin di sini (biar
 // kelihatan di halaman profil), tapi frontend gak ngasih cara buat
 // ubahnya — itu cuma bisa admin lewat dashboard.
 // ------------------------------------------------------------

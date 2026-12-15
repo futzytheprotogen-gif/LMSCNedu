@@ -21,7 +21,7 @@ import { sinkronkanAnggotaKelasRombel } from "@/lib/kelasRombel";
 // spesifik: pilih guru + mapel per kelas satu-satu).
 // ------------------------------------------------------------
 
-const PANJANG_MINIMAL_PASSWORD_DEFAULT = 4; // NIK/NIS pendek pun tetap jalan, bcrypt gak keberatan
+const PANJANG_MINIMAL_PASSWORD_DEFAULT = 4; // NIP/NIS pendek pun tetap jalan, bcrypt gak keberatan
 
 function adalahDuplikat(error: unknown) {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (adalahDuplikat(error)) {
       return NextResponse.json(
-        { pesan: "Email, NIS, atau NIK sudah digunakan oleh akun lain" },
+        { pesan: "Email, NIS, atau NIP sudah digunakan oleh akun lain" },
         { status: 409 }
       );
     }
@@ -167,11 +167,11 @@ async function buatAkunGuru(body: BodyBuatAkun) {
   try {
     nikBigInt = BigInt(nik);
   } catch {
-    return NextResponse.json({ pesan: "NIK harus berupa angka" }, { status: 400 });
+    return NextResponse.json({ pesan: "NIP harus berupa angka" }, { status: 400 });
   }
 
   if (nikBigInt.toString().length < PANJANG_MINIMAL_PASSWORD_DEFAULT) {
-    return NextResponse.json({ pesan: "NIK terlalu pendek" }, { status: 400 });
+    return NextResponse.json({ pesan: "NIP terlalu pendek" }, { status: 400 });
   }
 
   const [guruDenganNik, siswaDenganEmail, guruDenganEmail, adminDenganEmail] = await Promise.all([
@@ -181,7 +181,7 @@ async function buatAkunGuru(body: BodyBuatAkun) {
     db.admin.findUnique({ where: { email }, select: { id: true } }),
   ]);
   if (guruDenganNik) {
-    return NextResponse.json({ pesan: "NIK sudah digunakan oleh guru lain" }, { status: 409 });
+    return NextResponse.json({ pesan: "NIP sudah digunakan oleh guru lain" }, { status: 409 });
   }
   if (siswaDenganEmail || guruDenganEmail || adminDenganEmail) {
     return NextResponse.json({ pesan: "Email sudah digunakan oleh akun lain" }, { status: 409 });
@@ -216,7 +216,7 @@ async function buatAkunGuru(body: BodyBuatAkun) {
   return NextResponse.json(
     {
       data: { id: guruBaru.id, nama: guruBaru.nama, nik: guruBaru.nik.toString() },
-      pesan: "Akun guru berhasil dibuat. Password default = NIK.",
+      pesan: "Akun guru berhasil dibuat. Password default = NIP.",
     },
     { status: 201 }
   );

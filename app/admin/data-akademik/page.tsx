@@ -33,6 +33,21 @@ interface DataReferensi {
   mapel: MataPelajaran[];
 }
 
+interface HasilImporReferensi {
+  pesan: string;
+  ditambahkan: number;
+  duplikatDilewati: number;
+  gagal: { baris: number; pesan: string }[];
+}
+
+type JenisReferensi = "jurusan" | "mapel";
+
+interface ReferensiSedangDiedit {
+  jenis: JenisReferensi;
+  id: string;
+  nama: string;
+}
+
 type Jenjang = "SMP" | "SMA" | "SMK";
 
 const TINGKAT: Record<Jenjang, number[]> = {
@@ -54,12 +69,26 @@ export default function HalamanDataAkademik() {
   const [jenjang, setJenjang] = useState<Jenjang>("SMK");
   const [angkatan, setAngkatan] = useState("10");
   const [jurusanId, setJurusanId] = useState("");
-  const [namaJurusan, setNamaJurusan] = useState("");
   const [variasi, setVariasi] = useState("");
-  const [namaMapel, setNamaMapel] = useState("");
+  const [namaJurusanBaru, setNamaJurusanBaru] = useState("");
+  const [namaMapelBaru, setNamaMapelBaru] = useState("");
+  const [referensiDiedit, setReferensiDiedit] = useState<ReferensiSedangDiedit | null>(null);
   const [sedangSimpan, setSedangSimpan] = useState(false);
+  const [sedangSimpanReferensi, setSedangSimpanReferensi] = useState(false);
   const [pesan, setPesan] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fileReferensi, setFileReferensi] = useState<Record<JenisReferensi, File | null>>({
+    jurusan: null,
+    mapel: null,
+  });
+  const [versiInputFile, setVersiInputFile] = useState<Record<JenisReferensi, number>>({
+    jurusan: 0,
+    mapel: 0,
+  });
+  const [sedangImpor, setSedangImpor] = useState<JenisReferensi | null>(null);
+  const [hasilImpor, setHasilImpor] = useState<
+    Partial<Record<JenisReferensi, HasilImporReferensi>>
+  >({});
 
   const muatData = useCallback(async () => {
     setSedangMuat(true);
@@ -84,24 +113,170 @@ export default function HalamanDataAkademik() {
     return () => window.clearTimeout(timer);
   }, [muatData]);
 
-  async function tambahJurusan(event: FormEvent<HTMLFormElement>) {
+  async function imporReferensi(jenis: JenisReferensi) {
+    const file = fileReferensi[jenis];
+    if (!file) return;
+    setSedangImpor(jenis);
+    setError(null);
+    setHasilImpor((hasil) => ({ ...hasil, [jenis]: undefined }));
+    const formData = new FormData();
+    formData.set("file", file);
+
+    try {
+      const response = await fetch(`/api/kelas-referensi/${jenis}/import`, {
+        method: "POST",
+        body: formData,
+      });
+      const hasil = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(hasil?.pesan ?? "Impor data akademik gagal.");
+      }
+
+      setHasilImpor((hasilSebelumnya) => ({
+        ...hasilSebelumnya,
+        [jenis]: hasil as HasilImporReferensi,
+      }));
+      setFileReferensi((fileSebelumnya) => ({ ...fileSebelumnya, [jenis]: null }));
+      setVersiInputFile((versi) => ({ ...versi, [jenis]: versi[jenis] + 1 }));
+      await muatData();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Impor data akademik gagal.");
+    } finally {
+      setSedangImpor(null);
+    }
+  }
+
+  async function unduhTemplate(jenis: JenisReferensi) {
+    setError(null);
+    try {
+      const response = await fetch(`/api/kelas-referensi/${jenis}/import`);
+      if (!response.ok) throw new Error("Template Excel tidak dapat diunduh.");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `template-import-${jenis}.xlsx`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Template Excel tidak dapat diunduh.");
+    }
+  }
+
+  function panelImpor(jenis: JenisReferensi, judul: string) {
+    const hasil = hasilImpor[jenis];
+    const sedangMemproses = sedangImpor !== null;
+
+    return (
+      <section className={styles.importSection} aria-label={`Impor ${judul} dari Excel`}>
+        <div className={styles.importHeader}>
+          <div>
+            <h3>Impor {judul} dari Excel</h3>
+            <p>Gunakan template khusus {judul.toLowerCase()}; maksimal 200 baris per file.</p>
+          </div>
+          <button
+            className={styles.templateButton}
+            disabled={sedangMemproses}
+            onClick={() => void unduhTemplate(jenis)}
+            type="button"
+          >
+            Unduh template
+          </button>
+        </div>
+        <div className={styles.importControls}>
+          <input
+            key={versiInputFile[jenis]}
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            aria-label={`Pilih file Excel ${judul.toLowerCase()}`}
+            className={styles.importFile}
+            onChange={(event) => {
+              setFileReferensi((fileSebelumnya) => ({
+                ...fileSebelumnya,
+                [jenis]: event.target.files?.[0] ?? null,
+              }));
+              setHasilImpor((hasilSebelumnya) => ({
+                ...hasilSebelumnya,
+                [jenis]: undefined,
+              }));
+            }}
+            type="file"
+          />
+          <button
+            className={styles.importButton}
+            disabled={!fileReferensi[jenis] || sedangMemproses}
+            onClick={() => void imporReferensi(jenis)}
+            type="button"
+          >
+            {sedangImpor === jenis ? "Mengimpor..." : `Impor ${judul}`}
+          </button>
+        </div>
+        <p className={styles.importHint}>Data duplikat otomatis dilewati. File maksimal 5 MB.</p>
+        {hasil && (
+          <div className={styles.importResult} role="status">
+            <strong>{hasil.pesan}</strong>
+            {hasil.gagal.length > 0 && (
+              <ul className={styles.importFailures}>
+                {hasil.gagal.map((item) => (
+                  <li key={`${item.baris}-${item.pesan}`}>
+                    Baris {item.baris}: {item.pesan}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  async function tambahReferensi(
+    jenis: JenisReferensi,
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
-    setSedangSimpan(true);
+    const nama = jenis === "jurusan" ? namaJurusanBaru : namaMapelBaru;
+    setSedangSimpanReferensi(true);
     setError(null);
     setPesan(null);
     try {
-      await bacaPesan(await fetch("/api/kelas-referensi/jurusan", {
+      await bacaPesan(await fetch(`/api/kelas-referensi/${jenis}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nama: namaJurusan }),
+        body: JSON.stringify({ nama }),
       }));
-      setPesan("Jurusan berhasil ditambahkan.");
-      setNamaJurusan("");
+      setPesan(jenis === "jurusan" ? "Jurusan berhasil ditambahkan." : "Mata pelajaran berhasil ditambahkan.");
+      if (jenis === "jurusan") setNamaJurusanBaru("");
+      else setNamaMapelBaru("");
       await muatData();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Jurusan gagal ditambahkan.");
+      setError(caught instanceof Error ? caught.message : "Data gagal ditambahkan.");
     } finally {
-      setSedangSimpan(false);
+      setSedangSimpanReferensi(false);
+    }
+  }
+
+  async function simpanEditReferensi(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!referensiDiedit) return;
+
+    setSedangSimpanReferensi(true);
+    setError(null);
+    setPesan(null);
+    try {
+      const hasil = await bacaPesan(await fetch(`/api/kelas-referensi/${referensiDiedit.jenis}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: referensiDiedit.id,
+          nama: referensiDiedit.nama,
+        }),
+      }));
+      setPesan(hasil.pesan ?? "Data berhasil diperbarui.");
+      setReferensiDiedit(null);
+      await muatData();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Data gagal diperbarui.");
+    } finally {
+      setSedangSimpanReferensi(false);
     }
   }
 
@@ -127,27 +302,6 @@ export default function HalamanDataAkademik() {
       await muatData();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Rombel gagal ditambahkan.");
-    } finally {
-      setSedangSimpan(false);
-    }
-  }
-
-  async function tambahMapel(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSedangSimpan(true);
-    setError(null);
-    setPesan(null);
-    try {
-      await bacaPesan(await fetch("/api/kelas-referensi/mapel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nama: namaMapel }),
-      }));
-      setPesan("Mata pelajaran berhasil ditambahkan.");
-      setNamaMapel("");
-      await muatData();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Mata pelajaran gagal ditambahkan.");
     } finally {
       setSedangSimpan(false);
     }
@@ -195,6 +349,16 @@ export default function HalamanDataAkademik() {
     await hapusReferensi(`/api/kelas-referensi/jurusan?id=${encodeURIComponent(item.id)}`);
   }
 
+  function mulaiEditReferensi(jenis: JenisReferensi, item: Jurusan | MataPelajaran) {
+    setError(null);
+    setPesan(null);
+    setReferensiDiedit({ jenis, id: item.id, nama: item.nama });
+  }
+
+  function batalEditReferensi() {
+    setReferensiDiedit(null);
+  }
+
   async function hapusReferensi(url: string) {
     setError(null);
     setPesan(null);
@@ -231,19 +395,24 @@ export default function HalamanDataAkademik() {
             <span className={styles.count}>{data.jurusan.length} jurusan</span>
           </div>
 
-          <form className={styles.formSingle} onSubmit={tambahJurusan}>
+          {panelImpor("jurusan", "Jurusan")}
+
+          <form
+            className={styles.manualForm}
+            onSubmit={(event) => void tambahReferensi("jurusan", event)}
+          >
             <label>
-              Nama jurusan
+              Tambah satu jurusan
               <input
                 maxLength={60}
-                onChange={(event) => setNamaJurusan(event.target.value)}
+                onChange={(event) => setNamaJurusanBaru(event.target.value)}
                 placeholder="Contoh: PPLG"
                 required
-                value={namaJurusan}
+                value={namaJurusanBaru}
               />
             </label>
-            <button disabled={sedangSimpan} type="submit">
-              {sedangSimpan ? "Menyimpan..." : "Tambah jurusan"}
+            <button disabled={sedangSimpanReferensi || sedangImpor !== null} type="submit">
+              {sedangSimpanReferensi ? "Menyimpan..." : "Tambah"}
             </button>
           </form>
 
@@ -252,24 +421,66 @@ export default function HalamanDataAkademik() {
               <p className={styles.state}>Memuat data jurusan...</p>
             ) : data.jurusan.length === 0 ? (
               <p className={styles.state}>Belum ada data jurusan.</p>
-            ) : data.jurusan.map((item) => (
-              <article className={styles.listItem} key={item.id}>
-                <div className={styles.itemText}>
-                  <strong>{item.nama}</strong>
-                  <span>{item.jumlahRombel} rombel</span>
-                </div>
-                <button
-                  aria-label={`Hapus jurusan ${item.nama}`}
-                  className={styles.deleteButton}
-                  disabled={item.jumlahRombel > 0 || sedangSimpan}
-                  onClick={() => void hapusJurusan(item)}
-                  title={item.jumlahRombel > 0 ? "Jurusan masih digunakan oleh rombel." : "Hapus jurusan"}
-                  type="button"
-                >
-                  Hapus
-                </button>
-              </article>
-            ))}
+            ) : data.jurusan.map((item) => {
+              const sedangEdit =
+                referensiDiedit?.jenis === "jurusan" && referensiDiedit.id === item.id;
+              return (
+                <article className={styles.listItem} key={item.id}>
+                  {sedangEdit ? (
+                    <form className={styles.editForm} onSubmit={simpanEditReferensi}>
+                      <input
+                        aria-label={`Nama jurusan ${item.nama}`}
+                        autoFocus
+                        maxLength={60}
+                        onChange={(event) => setReferensiDiedit((diedit) =>
+                          diedit ? { ...diedit, nama: event.target.value } : diedit
+                        )}
+                        required
+                        value={referensiDiedit.nama}
+                      />
+                      <button disabled={sedangSimpanReferensi || sedangImpor !== null} type="submit">
+                        Simpan
+                      </button>
+                      <button
+                        className={styles.cancelButton}
+                        disabled={sedangSimpanReferensi}
+                        onClick={batalEditReferensi}
+                        type="button"
+                      >
+                        Batal
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <div className={styles.itemText}>
+                        <strong>{item.nama}</strong>
+                        <span>{item.jumlahRombel} rombel</span>
+                      </div>
+                      <div className={styles.itemActions}>
+                        <button
+                          className={styles.editButton}
+                          disabled={sedangSimpanReferensi || sedangSimpan || sedangImpor !== null}
+                          onClick={() => mulaiEditReferensi("jurusan", item)}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label={`Hapus jurusan ${item.nama}`}
+                          className={styles.deleteButton}
+                          disabled={item.jumlahRombel > 0 || sedangSimpan || sedangSimpanReferensi || sedangImpor !== null}
+                          onClick={() => void hapusJurusan(item)}
+                          title={item.jumlahRombel > 0 ? "Jurusan masih digunakan oleh rombel." : "Hapus jurusan"}
+                          type="button"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -283,19 +494,24 @@ export default function HalamanDataAkademik() {
             <span className={styles.count}>{data.mapel.length} mapel</span>
           </div>
 
-          <form className={styles.formSingle} onSubmit={tambahMapel}>
+          {panelImpor("mapel", "Mapel")}
+
+          <form
+            className={styles.manualForm}
+            onSubmit={(event) => void tambahReferensi("mapel", event)}
+          >
             <label>
-              Nama mata pelajaran
+              Tambah satu mata pelajaran
               <input
                 maxLength={100}
-                onChange={(event) => setNamaMapel(event.target.value)}
+                onChange={(event) => setNamaMapelBaru(event.target.value)}
                 placeholder="Contoh: Matematika"
                 required
-                value={namaMapel}
+                value={namaMapelBaru}
               />
             </label>
-            <button disabled={sedangSimpan} type="submit">
-              {sedangSimpan ? "Menyimpan..." : "Tambah mapel"}
+            <button disabled={sedangSimpanReferensi} type="submit">
+              {sedangSimpanReferensi ? "Menyimpan..." : "Tambah"}
             </button>
           </form>
 
@@ -304,24 +520,66 @@ export default function HalamanDataAkademik() {
               <p className={styles.state}>Memuat mata pelajaran...</p>
             ) : data.mapel.length === 0 ? (
               <p className={styles.state}>Belum ada mata pelajaran.</p>
-            ) : data.mapel.map((item) => (
-              <article className={styles.listItem} key={item.id}>
-                <div className={styles.itemText}>
-                  <strong>{item.nama}</strong>
-                  <span>{item.jumlahPenggunaan > 0 ? `Sedang dipakai · ${item.jumlahPenggunaan} penugasan/data` : "Belum dipakai"}</span>
-                </div>
-                <button
-                  aria-label={`Hapus mata pelajaran ${item.nama}`}
-                  className={styles.deleteButton}
-                  disabled={item.jumlahPenggunaan > 0 || sedangSimpan}
-                  onClick={() => void hapusMapel(item)}
-                  title={item.jumlahPenggunaan > 0 ? "Lepaskan mapel dari guru, kelas, dan asesmen sebelum menghapus." : "Hapus mata pelajaran"}
-                  type="button"
-                >
-                  Hapus
-                </button>
-              </article>
-            ))}
+            ) : data.mapel.map((item) => {
+              const sedangEdit =
+                referensiDiedit?.jenis === "mapel" && referensiDiedit.id === item.id;
+              return (
+                <article className={styles.listItem} key={item.id}>
+                  {sedangEdit ? (
+                    <form className={styles.editForm} onSubmit={simpanEditReferensi}>
+                      <input
+                        aria-label={`Nama mata pelajaran ${item.nama}`}
+                        autoFocus
+                        maxLength={100}
+                        onChange={(event) => setReferensiDiedit((diedit) =>
+                          diedit ? { ...diedit, nama: event.target.value } : diedit
+                        )}
+                        required
+                        value={referensiDiedit.nama}
+                      />
+                      <button disabled={sedangSimpanReferensi} type="submit">
+                        Simpan
+                      </button>
+                      <button
+                        className={styles.cancelButton}
+                        disabled={sedangSimpanReferensi}
+                        onClick={batalEditReferensi}
+                        type="button"
+                      >
+                        Batal
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <div className={styles.itemText}>
+                        <strong>{item.nama}</strong>
+                        <span>{item.jumlahPenggunaan > 0 ? `Sedang dipakai · ${item.jumlahPenggunaan} penugasan/data` : "Belum dipakai"}</span>
+                      </div>
+                      <div className={styles.itemActions}>
+                        <button
+                          className={styles.editButton}
+                          disabled={sedangSimpanReferensi || sedangSimpan || sedangImpor !== null}
+                          onClick={() => mulaiEditReferensi("mapel", item)}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label={`Hapus mata pelajaran ${item.nama}`}
+                          className={styles.deleteButton}
+                          disabled={item.jumlahPenggunaan > 0 || sedangSimpan || sedangSimpanReferensi || sedangImpor !== null}
+                          onClick={() => void hapusMapel(item)}
+                          title={item.jumlahPenggunaan > 0 ? "Lepaskan mapel dari guru, kelas, dan asesmen sebelum menghapus." : "Hapus mata pelajaran"}
+                          type="button"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </section>
 

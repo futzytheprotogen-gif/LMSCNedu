@@ -174,7 +174,7 @@ async function main() {
   });
   console.log("Akun Admin/Kepsek/Kurikulum siap.");
 
-  // 4. Contoh Guru — password default = NIK (belum di-hash pakai NIK asli,
+  // 4. Contoh Guru — password default = NIP (belum di-hash pakai NIP asli,
   // ini hanya demo; alur sebenarnya password default di-generate saat
   // admin membuat akun lewat form "Buat Akun")
   const nikGuruContoh = 3201010101010001n;

@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 const HEADER = [
   "Tipe Akun",
   "Email",
-  "NIS/NIK",
+  "NIS/NIP",
   "Nama",
   "Tanggal Lahir",
   "Jenis Kelamin",
@@ -77,13 +77,13 @@ export async function GET(request: NextRequest) {
       ["Kolom", "Ketentuan"],
       ["Tipe Akun", "Wajib: SISWA atau GURU."],
       ["Email", "Wajib dan harus unik."],
-      ["NIS/NIK", "Wajib angka minimal 4 digit. Format sebagai teks agar nol di depan tetap ada."],
+      ["NIS/NIP", "Wajib angka minimal 4 digit. Format sebagai teks agar nol di depan tetap ada."],
       ["Nama", "Wajib."],
       ["Tanggal Lahir", "Wajib, gunakan format YYYY-MM-DD atau tanggal Excel."],
       ["Jenis Kelamin", "Opsional: L atau P."],
       ["Rombel", "Wajib untuk siswa, gunakan nama rombel yang tersedia di sistem."],
       ["Mata Pelajaran", "Wajib untuk guru, pisahkan beberapa nama mapel dengan koma."],
-      ["Password awal", "Otomatis menggunakan NIS/NIK."],
+      ["Password awal", "Otomatis menggunakan NIS/NIP."],
       ["Batas impor", "Maksimal 200 baris data per file. Baris tidak valid dilewati dan dilaporkan."],
       ["Contoh siswa", "SISWA | siswa@sekolah.sch.id | 001234 | Nama Siswa | 2010-01-01 | L | 12 PPLG 1 | (kosong)"],
       ["Contoh guru", "GURU | guru@sekolah.sch.id | 19870001 | Nama Guru | 1987-01-01 | P | (kosong) | Matematika, Bahasa Indonesia"],
@@ -154,11 +154,11 @@ export async function POST(request: NextRequest) {
 
         if (tipe !== "SISWA" && tipe !== "GURU") throw new Error("Tipe akun harus SISWA atau GURU.");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Email tidak valid.");
-        if (!/^\d{4,}$/.test(nomorIdentitas)) throw new Error("NIS/NIK harus berupa angka minimal 4 digit.");
+        if (!/^\d{4,}$/.test(nomorIdentitas)) throw new Error("NIS/NIP harus berupa angka minimal 4 digit.");
         if (!nama) throw new Error("Nama wajib diisi.");
         if (!tanggalLahir) throw new Error("Tanggal lahir tidak valid.");
         if (gender && gender !== "L" && gender !== "P") throw new Error("Jenis kelamin hanya boleh L atau P.");
-        if (emailTerpakai.has(email) || nomorTerpakai.has(`${tipe}:${nomorIdentitas}`)) throw new Error("Email atau NIS/NIK duplikat di dalam file.");
+        if (emailTerpakai.has(email) || nomorTerpakai.has(`${tipe}:${nomorIdentitas}`)) throw new Error("Email atau NIS/NIP duplikat di dalam file.");
 
         const identitas = BigInt(nomorIdentitas);
         const password = await hashPassword(identitas.toString());
@@ -195,7 +195,7 @@ export async function POST(request: NextRequest) {
             where: { OR: [{ email }, { nik: identitas }] },
             select: { id: true },
           });
-          if (sudahAda) throw new Error("Email atau NIK sudah terdaftar.");
+          if (sudahAda) throw new Error("Email atau NIP sudah terdaftar.");
           await db.guru.create({
             data: {
               ...dataUmum,
@@ -219,7 +219,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       berhasil,
       gagal,
-      pesan: `${berhasil} akun berhasil dibuat; ${gagal.length} baris perlu diperbaiki. Password awal menggunakan NIS/NIK.`,
+      pesan: `${berhasil} akun berhasil dibuat; ${gagal.length} baris perlu diperbaiki. Password awal menggunakan NIS/NIP.`,
     });
   } catch (error) {
     return (

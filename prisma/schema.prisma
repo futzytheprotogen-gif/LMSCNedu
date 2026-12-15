@@ -102,7 +102,7 @@ model Admin {
   @@map("admin")
 }
 
-// Login pakai NIK + Password. Password default = NIK saat akun dibuat admin.
+// Login pakai NIP + Password. Password default = NIP saat akun dibuat admin.
 model Guru {
   id                String        @id @default(cuid())
   email             String        @unique

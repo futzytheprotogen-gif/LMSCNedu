@@ -10,14 +10,16 @@ import {
   kirimEmailOtp,
 } from "@/lib/email";
 
+export const runtime = "nodejs";
+
 // ------------------------------------------------------------
 // POST /api/lupa-password — form "Ubah Password" di halaman login
-// Body: { tipeAkun: "GURU"|"SISWA", identifier: string (NIK/NIS),
+// Body: { tipeAkun: "GURU"|"SISWA", identifier: string (NIP/NIS),
 //         email: string, alasan?: string, accessToken: string }
 //
 // PENTING (anti-enumeration): respons yang dibalikin SELALU SAMA
 // baik datanya cocok atau tidak — supaya endpoint ini gak bisa
-// dipakai buat nebak-nebak NIS/NIK/email orang lain.
+// dipakai buat nebak-nebak NIS/NIP/email orang lain.
 // ------------------------------------------------------------
 
 const PESAN_GENERIK =
@@ -109,22 +111,12 @@ export async function POST(request: NextRequest) {
 
         if (EMAIL_OTP_TERSEDIA) {
           const otp = buatKodeOtp();
-          const otpExpiredAt = hitungWaktuKadaluarsaOtp();
           try {
             await kirimEmailOtp({
               email: akun.email,
               nama: akun.nama,
               kodeOtp: otp,
               tipeAkun,
-            });
-            await db.laporanLupaPassword.update({
-              where: { id: laporan.id },
-              data: {
-                status: "DITERIMA",
-                otp: hashKodeOtp(otp),
-                otpEncrypted: null,
-                otpExpiredAt,
-              },
             });
           } catch (error) {
             console.error("Pengiriman OTP otomatis gagal; laporan diteruskan ke admin:", error);
@@ -137,7 +129,18 @@ export async function POST(request: NextRequest) {
                 otpExpiredAt: null,
               },
             });
+            return NextResponse.json({ pesan: PESAN_GENERIK });
           }
+
+          await db.laporanLupaPassword.update({
+            where: { id: laporan.id },
+            data: {
+              status: "DITERIMA",
+              otp: hashKodeOtp(otp),
+              otpEncrypted: null,
+              otpExpiredAt: hitungWaktuKadaluarsaOtp(),
+            },
+          });
         } else {
           await db.laporanLupaPassword.update({
             where: { id: laporan.id },

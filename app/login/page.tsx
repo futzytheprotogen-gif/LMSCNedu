@@ -25,8 +25,8 @@ const KONFIGURASI_PORTAL: Record<
   },
   GURU: {
     labelTab: "Guru",
-    labelIdentifier: "NIK",
-    placeholder: "Masukkan NIK",
+    labelIdentifier: "NIP",
+    placeholder: "Masukkan NIP",
     description: "Masuk ke portal guru",
   },
   SISWA: {

@@ -47,6 +47,59 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  try {
+    await wajibAdminSaja(request);
+    const input: unknown = await request.json().catch(() => null);
+    if (
+      !input ||
+      typeof input !== "object" ||
+      Array.isArray(input) ||
+      !("id" in input) ||
+      typeof input.id !== "string" ||
+      !("nama" in input) ||
+      typeof input.nama !== "string"
+    ) {
+      return NextResponse.json({ pesan: "ID dan nama mata pelajaran wajib diisi." }, { status: 400 });
+    }
+
+    const id = input.id.trim();
+    const nama = input.nama.trim();
+    if (!id || !nama) {
+      return NextResponse.json({ pesan: "Nama mata pelajaran wajib diisi." }, { status: 400 });
+    }
+    if (nama.length > 100) {
+      return NextResponse.json(
+        { pesan: "Nama mata pelajaran maksimal 100 karakter." },
+        { status: 400 }
+      );
+    }
+
+    const mapel = await db.mataPelajaran.update({
+      where: { id },
+      data: { nama },
+      select: { id: true, nama: true },
+    });
+    return NextResponse.json({ data: mapel, pesan: `Mata pelajaran ${nama} berhasil diperbarui.` });
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error) {
+      if (error.code === "P2002") {
+        return NextResponse.json(
+          { pesan: "Mata pelajaran tersebut sudah terdaftar." },
+          { status: 409 }
+        );
+      }
+      if (error.code === "P2025") {
+        return NextResponse.json({ pesan: "Mata pelajaran tidak ditemukan." }, { status: 404 });
+      }
+    }
+    return (
+      tanganiErrorRbac(error) ??
+      NextResponse.json({ pesan: "Mata pelajaran gagal diperbarui." }, { status: 500 })
+    );
+  }
+}
+
 export async function DELETE(request: NextRequest) {
   try {
     await wajibAdminSaja(request);

@@ -51,7 +51,7 @@ dashboard.
 ## Password recovery email
 
 Teacher and student recovery requests send a one-time code to the email address
-stored on the account after the submitted NIK/NIS and email match. Configure
+stored on the account after the submitted NIP/NIS and email match. Configure
 `GMAIL_USER` with the Gmail address that will send messages and
 `GMAIL_APP_PASSWORD` with its Google App Password in the server environment.
 App Passwords require 2-Step Verification to be enabled on the Google account.
@@ -61,7 +61,7 @@ If Gmail is unavailable or rejects delivery, the verified request stays in
 Admin > Laporan. An admin can retry email delivery or create a manual six-digit
 OTP. The code appears automatically on the same browser session that submitted
 the request; keep that Lupa Password page open while the admin processes it.
-Manual codes are encrypted at rest and expire after 10 minutes.
+Manual codes are encrypted at rest and expire after 1 minute.
 
 Apply the database migration before deploying this flow with
 `npx prisma migrate deploy`.

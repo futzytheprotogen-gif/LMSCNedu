@@ -18,14 +18,14 @@ import {
 // - tipeAkun "ADMIN" mewakili portal login Admin/Kepsek/Kurikulum
 //   (login pakai email); role sebenarnya (ADMIN/KEPSEK/KURIKULUM)
 //   ditentukan dari kolom `role` di tabel Admin setelah ditemukan.
-// - tipeAkun "GURU" login pakai NIK, "SISWA" login pakai NIS.
+// - tipeAkun "GURU" login pakai NIP, "SISWA" login pakai NIS.
 //
 // Pesan error SENGAJA digeneralisir ("identifier/password salah")
 // tanpa bilang bagian mana yang salah — pola yang sama seperti
 // anti-enumeration di alur lupa password.
 // ------------------------------------------------------------
 
-const PESAN_GAGAL_LOGIN = "Email/NIK/NIS atau password salah";
+const PESAN_GAGAL_LOGIN = "Email/NIP/NIS atau password salah";
 const UMUR_COOKIE_DETIK = 8 * 60 * 60; // samakan dengan UMUR_TOKEN di lib/auth.ts (8h)
 
 interface BodyLogin {
@@ -232,7 +232,7 @@ export async function DELETE(request: NextRequest) {
 }
 
 // ------------------------------------------------------------
-// Helper: NIK/NIS dikirim frontend sebagai string, tapi kolomnya
+// Helper: NIP/NIS dikirim frontend sebagai string, tapi kolomnya
 // BigInt di database. Kalau usernya iseng masukin huruf, BigInt()
 // bakal throw — kita tangkap dan anggap "tidak ditemukan" (401),
 // bukan 400, biar polanya tetap konsisten anti-enumeration.

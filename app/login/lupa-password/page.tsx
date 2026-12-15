@@ -477,7 +477,7 @@ export default function HalamanLupaPassword() {
           </h1>
           <p className={styles.subjudul}>
           {mode === "LAPOR"
-            ? "Isi NIS/NIK dan email terdaftar. OTP dikirim lewat email; jika perlu, admin bisa membuat kode yang muncul di halaman ini."
+            ? "Isi NIS/NIP dan email terdaftar. OTP dikirim lewat email; jika perlu, admin bisa membuat kode yang muncul di halaman ini."
             : "Masukkan kode OTP 6 digit dari email terdaftar atau dari admin sekolah, lalu buat password baru."}
           </p>
         </div>
@@ -500,7 +500,7 @@ export default function HalamanLupaPassword() {
         {mode === "LAPOR" && !pesanInfo && (
           <form onSubmit={handleLapor} style={estilo.form}>
             <label style={estilo.label}>
-              {tipeAkun === "SISWA" ? "NIS" : "NIK"}
+              {tipeAkun === "SISWA" ? "NIS" : "NIP"}
               <input
                 type="text"
                 inputMode="numeric"
@@ -585,7 +585,7 @@ export default function HalamanLupaPassword() {
             )}
             <form onSubmit={handleReset} style={estilo.form}>
               <label style={estilo.label}>
-                {tipeAkun === "SISWA" ? "NIS" : "NIK"}
+                {tipeAkun === "SISWA" ? "NIS" : "NIP"}
                 <input
                   type="text"
                   inputMode="numeric"

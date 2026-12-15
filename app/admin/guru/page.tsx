@@ -419,7 +419,7 @@ export default function HalamanDaftarGuru() {
                           </span>
 
                           <span className={styles.nikBadge}>
-                            NIK {guru.nik}
+                            NIP {guru.nik}
                           </span>
                         </div>
                       </div>

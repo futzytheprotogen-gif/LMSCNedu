@@ -482,7 +482,7 @@ export default function HalamanLaporan() {
               type="text"
               value={pencarian}
               onChange={(e) => setPencarian(e.target.value)}
-              placeholder="Cari nama, email, NIS/NIK..."
+              placeholder="Cari nama, email, NIS/NIP..."
               style={estilo.inputSearch}
             />
           </div>
@@ -683,7 +683,7 @@ export default function HalamanLaporan() {
 
                     <div style={estilo.infoItem}>
                       <span style={estilo.infoLabel}>
-                        {laporan.tipeAkun === "SISWA" ? "NIS" : "NIK"}
+                        {laporan.tipeAkun === "SISWA" ? "NIS" : "NIP"}
                       </span>
 
                       <span style={estilo.infoValue}>

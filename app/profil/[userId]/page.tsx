@@ -354,7 +354,7 @@ export default function HalamanProfil() {
                 </div>
 
                 <p className={styles.formHint}>
-                  Email, {profil.role === "SISWA" ? "NIS" : profil.role === "GURU" ? "NIK" : "role"},
+                  Email, {profil.role === "SISWA" ? "NIS" : profil.role === "GURU" ? "NIP" : "role"},
                   {profil.role === "SISWA" || profil.role === "GURU" ? " dan jurusan" : ""} tidak bisa
                   diubah di sini — hubungi admin sekolah kalau ada yang salah.
                 </p>

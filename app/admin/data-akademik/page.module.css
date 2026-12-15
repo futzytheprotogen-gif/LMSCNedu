@@ -87,8 +87,7 @@
   font-weight: 700;
 }
 
-.form,
-.formSingle {
+.form {
   display: grid;
   gap: 11px;
   padding: 14px;
@@ -117,8 +116,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.form label,
-.formSingle label {
+.form label {
   display: grid;
   min-width: 0;
   gap: 6px;
@@ -128,8 +126,7 @@
 }
 
 .form input,
-.form select,
-.formSingle input {
+.form select {
   width: 100%;
   min-width: 0;
   height: 38px;
@@ -145,14 +142,12 @@
 }
 
 .form input:focus,
-.form select:focus,
-.formSingle input:focus {
+.form select:focus {
   border-color: var(--cn-primary);
   box-shadow: 0 0 0 3px rgb(var(--cn-primary-rgb) / 12%);
 }
 
-.form button,
-.formSingle button {
+.form button {
   min-height: 39px;
   align-self: end;
   border: 0;
@@ -165,9 +160,92 @@
   cursor: pointer;
 }
 
-.form button:disabled,
-.formSingle button:disabled {
+.form button:disabled {
   opacity: .65;
+  cursor: wait;
+}
+
+.manualForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--cn-line);
+  border-radius: 11px;
+  background: var(--cn-tint);
+}
+
+.manualForm label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--cn-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.manualForm input,
+.editForm input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--cn-line);
+  border-radius: 8px;
+  outline: none;
+  color: var(--cn-navy);
+  background: var(--cn-surface);
+  font: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.manualForm input:focus,
+.editForm input:focus {
+  border-color: var(--cn-primary);
+  box-shadow: 0 0 0 3px rgb(var(--cn-primary-rgb) / 12%);
+}
+
+.manualForm button,
+.editForm button,
+.editButton,
+.cancelButton {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--cn-surface);
+  background: var(--cn-primary);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manualForm button {
+  min-height: 38px;
+  font-size: 11px;
+}
+
+.editButton {
+  border: 1px solid var(--cn-line);
+  color: var(--cn-primary);
+  background: var(--cn-surface);
+}
+
+.cancelButton {
+  border: 1px solid var(--cn-line);
+  color: var(--cn-text);
+  background: var(--cn-surface);
+}
+
+.manualForm button:disabled,
+.editForm button:disabled,
+.editButton:disabled,
+.cancelButton:disabled {
+  opacity: .6;
   cursor: wait;
 }
 
@@ -184,14 +262,105 @@
   line-height: 1.5;
 }
 
-.formSingle {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  margin-bottom: 14px;
+.importSection {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid var(--cn-line);
+  border-radius: 13px;
+  background: var(--cn-surface);
+  box-shadow: 0 5px 18px rgb(var(--cn-navy-rgb) / 4%);
 }
 
-.formSingle button {
-  padding: 0 14px;
+.importHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.importHeader h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.importHeader p,
+.importHint {
+  margin: 6px 0 0;
+  color: var(--cn-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.importHint {
+  margin: 0;
+}
+
+.templateButton {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--cn-line);
+  border-radius: 8px;
+  color: var(--cn-primary);
+  background: var(--cn-surface);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.importControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.importFile {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--cn-line);
+  border-radius: 8px;
+  color: var(--cn-text);
+  font-size: 12px;
+}
+
+.importButton {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--cn-surface);
+  background: var(--cn-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.templateButton:disabled,
+.importButton:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.importResult {
+  padding: 12px;
+  border: 1px solid var(--cn-line);
+  border-radius: 8px;
+  color: var(--cn-text);
+  background: var(--cn-tint);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.importFailures {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--cn-danger);
 }
 
 .list {
@@ -227,6 +396,25 @@
 .itemText span {
   color: var(--cn-muted);
   font-size: 10px;
+}
+
+.itemActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.editForm {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editForm input {
+  flex: 1 1 130px;
 }
 
 .deleteButton {
@@ -314,15 +502,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .manualForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manualForm button {
+    width: 100%;
+  }
+
   .panelWide .form button {
     grid-column: auto;
   }
 
-  .formSingle {
-    grid-template-columns: minmax(0, 1fr);
+  .importButton {
+    width: 100%;
   }
 
-  .formSingle button {
-    width: 100%;
+  .importHeader {
+    flex-direction: column;
   }
 }

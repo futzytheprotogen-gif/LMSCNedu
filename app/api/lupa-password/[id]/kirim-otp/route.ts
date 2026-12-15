@@ -10,6 +10,8 @@ import {
   kirimEmailOtp,
 } from "@/lib/email";
 
+export const runtime = "nodejs";
+
 interface KonteksRute {
   params: Promise<{ id: string }>;
 }
@@ -69,7 +71,6 @@ export async function POST(request: NextRequest, { params }: KonteksRute) {
     }
 
     const otp = buatKodeOtp();
-    const otpExpiredAt = hitungWaktuKadaluarsaOtp(mode);
 
     if (mode === "EMAIL") {
       if (!EMAIL_OTP_TERSEDIA) {
@@ -98,6 +99,7 @@ export async function POST(request: NextRequest, { params }: KonteksRute) {
       }
     }
 
+    const otpExpiredAt = hitungWaktuKadaluarsaOtp(mode);
     await db.laporanLupaPassword.update({
       where: { id },
       data: {

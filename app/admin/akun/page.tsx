@@ -274,7 +274,7 @@ export default function HalamanBuatAkun() {
                 {sedangImpor ? "Mengimpor..." : "Impor akun"}
               </button>
             </div>
-            <p style={styles.importDescription}>Password awal otomatis memakai NIS/NIK. Data yang gagal akan ditampilkan per baris.</p>
+            <p style={styles.importDescription}>Password awal otomatis memakai NIS/NIP. Data yang gagal akan ditampilkan per baris.</p>
             {hasilImpor && (
               <div style={styles.importResult} role="status">
                 <strong>{hasilImpor.pesan}</strong>
@@ -347,10 +347,10 @@ export default function HalamanBuatAkun() {
               />
             </div>
 
-            {/* NIS / NIK */}
+            {/* NIS / NIP */}
             {akunDenganNomorIdentitas && <div style={styles.field}>
               <label style={styles.label}>
-                {tipeAkun === "SISWA" ? "NIS" : "NIK"}
+                {tipeAkun === "SISWA" ? "NIS" : "NIP"}
                 <span style={styles.required}>*</span>
               </label>
 
@@ -366,7 +366,7 @@ export default function HalamanBuatAkun() {
                 placeholder={
                   tipeAkun === "SISWA"
                     ? "Masukkan NIS siswa"
-                    : "Masukkan NIK guru"
+                    : "Masukkan NIP guru"
                 }
                 required
                 style={styles.input}

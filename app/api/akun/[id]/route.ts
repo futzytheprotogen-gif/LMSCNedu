@@ -63,7 +63,7 @@ export async function GET(request: NextRequest, { params }: KonteksRute) {
 
 // ------------------------------------------------------------
 // PATCH /api/akun/[id]?tipe=SISWA|GURU
-// Sesuai aturan: email/NIS/NIK/jurusan dikunci dari sisi siswa/guru
+// Sesuai aturan: email/NIS/NIP/jurusan dikunci dari sisi siswa/guru
 // sendiri, tapi ADMIN boleh ubah semuanya lewat endpoint ini
 // (termasuk nama, deskripsi, foto — field yang siswa/guru sendiri
 // juga boleh edit lewat halaman profil masing-masing, endpoint beda).
