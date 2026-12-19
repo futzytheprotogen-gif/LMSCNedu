@@ -1,5 +1,6 @@
 "use client";
 
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./TeacherClassPerformance.module.css";
 
 export interface PeringkatNilai {
@@ -104,7 +105,7 @@ export default function TeacherClassPerformance({
           {error ? (
             <p className={styles.error} role="alert">{error}</p>
           ) : sedangMuat ? (
-            <p className={styles.empty}>Memuat peringkat nilai...</p>
+            <ArcadeLoader mode="inline" label="Memuat peringkat nilai" />
           ) : data?.peringkatNilai.length ? (
             <ol className={styles.list}>
               {data.peringkatNilai.map((siswa, indeks) => (
@@ -136,7 +137,7 @@ export default function TeacherClassPerformance({
           {error ? (
             <p className={styles.error} role="alert">{error}</p>
           ) : sedangMuat ? (
-            <p className={styles.empty}>Memuat aktivitas tugas...</p>
+            <ArcadeLoader mode="inline" label="Memuat aktivitas tugas" />
           ) : data?.peringkatTugas.length ? (
             <ol className={styles.list}>
               {data.peringkatTugas.map((siswa, indeks) => (

@@ -5,6 +5,7 @@
   import KelasCard, { type DataKelasCard } from "@/components/KelasCard";
   import ModalKelas from "@/components/ModalKelas";
   import ClassMonitoringCharts from "@/components/ClassMonitoringCharts";
+  import ArcadeLoader from "@/components/ArcadeLoader";
   import styles from "./page.module.css";
 
   interface RombelUntukDibuat {
@@ -287,15 +288,7 @@
         ========================== */}
         <section className={styles.content}>
           {sedangMuat ? (
-            <div className={styles.loadingGrid}>
-              {[1, 2, 3].map((item) => (
-                <div className={styles.skeletonCard} key={item}>
-                  <div className={styles.skeletonTop} />
-                  <div className={styles.skeletonLine} />
-                  <div className={styles.skeletonLineSmall} />
-                </div>
-              ))}
-            </div>
+            <ArcadeLoader mode="inline" label="Memuat kelas" />
           ) : kelasTerfilter.length === 0 ? (
             <div className={styles.emptyState}>
               <div className={styles.emptyIcon}>

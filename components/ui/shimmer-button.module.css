@@ -1,0 +1,55 @@
+.wrapper {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.button {
+  position: relative;
+  min-height: 48px;
+  border-radius: 11px;
+  box-shadow: 0 10px 24px rgb(var(--cn-primary-rgb) / 22%);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.button.button:hover,
+.button.button:focus-visible {
+  background-color: color-mix(in srgb, var(--cn-primary) 88%, var(--cn-navy));
+  box-shadow: 0 12px 28px rgb(var(--cn-primary-rgb) / 30%);
+}
+
+.button.button:active {
+  background-color: color-mix(in srgb, var(--cn-primary) 78%, var(--cn-navy));
+}
+
+.content {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.content svg {
+  transition: transform 180ms ease;
+}
+
+.button:hover .content svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .content svg {
+    transition-duration: 0.01ms;
+  }
+}
+
+@media (max-width: 520px) {
+  .wrapper {
+    display: flex;
+    width: 100%;
+  }
+
+  .button {
+    width: 100%;
+  }
+}

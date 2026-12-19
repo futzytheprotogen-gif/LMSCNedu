@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import EmptyStateFox from "@/components/EmptyStateFox";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 interface KelasSiswa {
@@ -99,7 +100,7 @@ export default function BerandaSiswa() {
         </header>
 
         {sedangMuat ? (
-          <div className={styles.loading} role="status">Memuat ringkasan belajar...</div>
+          <ArcadeLoader mode="inline" label="Memuat ringkasan belajar" />
         ) : error ? (
           <div className={styles.error} role="alert">
             <p>{error}</p>

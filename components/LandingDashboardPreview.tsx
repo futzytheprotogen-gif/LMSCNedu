@@ -101,7 +101,7 @@ export default function LandingDashboardPreview() {
   const tampilan = TAMPILAN_ROLE[roleAktif];
 
   return (
-    <section className={styles.preview} aria-label="Pratinjau dashboard CN Edu">
+    <section className={styles.preview} aria-label="Pratinjau dashboard CN Edu" data-home-reveal>
       <div className={styles.previewIntro}>
         <div>
           <span className={styles.previewEyebrow}>SATU PLATFORM, TIAP PERAN TERHUBUNG</span>

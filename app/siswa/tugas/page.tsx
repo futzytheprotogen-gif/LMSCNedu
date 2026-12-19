@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import EmptyStateFox from "@/components/EmptyStateFox";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import responsive from "./page.module.css";
 
 const WARNA_PRIMARY = "var(--cn-primary)";
@@ -104,7 +105,7 @@ export default function HalamanTugasSiswa() {
         )}
 
         {sedangMuat ? (
-          <div style={styles.loadingBox}>Memuat tugas...</div>
+          <ArcadeLoader mode="inline" label="Memuat tugas" />
         ) : error ? (
           <div style={styles.errorBox}>⚠️ {error}</div>
         ) : (

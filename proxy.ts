@@ -48,6 +48,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (
+    pathname === "/login" ||
+    pathname === "/login/lupa-password" ||
+    pathname === "/maintenance"
+  ) {
+    return NextResponse.next();
+  }
+
   let maintenance: { value: string } | null;
   try {
     maintenance = await db.systemSetting.findUnique({

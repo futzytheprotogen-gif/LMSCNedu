@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { hitungAktivitasBaru } from "@/lib/notifikasiSiswa";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
-import ThemePaletteButton from "@/components/ThemePaletteButton";
 import ThemeSwitchButton from "@/components/ThemeSwitchButton";
 import BrandMark from "@/components/BrandMark";
 import UiIcon, { type UiIconName } from "@/components/UiIcon";
@@ -36,6 +35,7 @@ export default function LayoutSiswa({ children }: { children: ReactNode }) {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [totalNotif, setTotalNotif] = useState(0);
   const [namaPengguna, setNamaPengguna] = useState<string | null>(null);
+  const permintaanNotifAktif = useRef<AbortController | null>(null);
 
   const pathname = usePathname();
   const router = useRouter();
@@ -45,9 +45,16 @@ export default function LayoutSiswa({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let masihAktif = true;
+    const controller = new AbortController();
+    const batalkanPermintaan = () => controller.abort();
+    window.addEventListener("pagehide", batalkanPermintaan, { once: true });
+
     async function muatNamaPengguna() {
       try {
-        const response = await fetch("/api/sesi", { cache: "no-store" });
+        const response = await fetch("/api/sesi", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
         const hasil = await response.json();
         if (!response.ok) throw new Error(hasil.pesan ?? "Gagal memuat nama akun.");
         if (typeof hasil.data?.nama !== "string" || !hasil.data.nama.trim()) {
@@ -55,20 +62,38 @@ export default function LayoutSiswa({ children }: { children: ReactNode }) {
         }
         if (masihAktif) setNamaPengguna(hasil.data.nama.trim());
       } catch (error) {
-        console.error("Gagal memuat identitas Siswa:", error);
+        if (!controller.signal.aborted) {
+          console.error("Gagal memuat identitas Siswa:", error);
+        }
       }
     }
 
     void muatNamaPengguna();
-    return () => { masihAktif = false; };
+    return () => {
+      masihAktif = false;
+      window.removeEventListener("pagehide", batalkanPermintaan);
+      controller.abort();
+    };
   }, []);
 
   const cekNotifBaru = useCallback(async () => {
+    if (document.visibilityState !== "visible" || permintaanNotifAktif.current) {
+      return;
+    }
+
+    const controller = new AbortController();
+    permintaanNotifAktif.current = controller;
+
     try {
-      const response = await fetch("/api/siswa/kelas", { cache: "no-store" });
-      if (!response.ok) return;
+      const response = await fetch("/api/siswa/kelas", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (!response.ok || controller.signal.aborted) return;
 
       const data = await response.json();
+      if (controller.signal.aborted) return;
+
       const daftarKelas: KelasRingkas[] = data.data ?? [];
 
       const total = daftarKelas.reduce(
@@ -79,22 +104,48 @@ export default function LayoutSiswa({ children }: { children: ReactNode }) {
 
       setTotalNotif(total);
     } catch (error) {
-      console.error("Gagal mengecek aktivitas kelas:", error);
+      if (!controller.signal.aborted && document.visibilityState === "visible") {
+        console.error("Gagal mengecek aktivitas kelas:", error);
+      }
+    } finally {
+      if (permintaanNotifAktif.current === controller) {
+        permintaanNotifAktif.current = null;
+      }
     }
   }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void cekNotifBaru(); }, 0);
-    const interval = setInterval(cekNotifBaru, 15000);
+    const interval = setInterval(() => { void cekNotifBaru(); }, 15000);
+    const batalkanPermintaan = () => {
+      permintaanNotifAktif.current?.abort();
+      permintaanNotifAktif.current = null;
+    };
+    const cekSaatAktif = () => {
+      if (document.visibilityState === "visible") {
+        void cekNotifBaru();
+      } else {
+        batalkanPermintaan();
+      }
+    };
+
+    document.addEventListener("visibilitychange", cekSaatAktif);
+    window.addEventListener("focus", cekSaatAktif);
+    window.addEventListener("pagehide", batalkanPermintaan, { once: true });
+
     return () => {
       window.clearTimeout(timer);
       clearInterval(interval);
+      batalkanPermintaan();
+      document.removeEventListener("visibilitychange", cekSaatAktif);
+      window.removeEventListener("focus", cekSaatAktif);
+      window.removeEventListener("pagehide", batalkanPermintaan);
     };
   }, [cekNotifBaru]);
 
   useEffect(() => {
     if (pathname.startsWith("/siswa/kelas")) {
-      const timer = setTimeout(cekNotifBaru, 500);
+      const timer = setTimeout(() => { void cekNotifBaru(); }, 500);
       return () => clearTimeout(timer);
     }
   }, [pathname, cekNotifBaru]);
@@ -152,7 +203,6 @@ export default function LayoutSiswa({ children }: { children: ReactNode }) {
           <span style={estilo.namaBrandText}>CN Edu{namaPengguna ? ` — ${namaPengguna}` : ""}</span>
         </span>
         <div style={estilo.navKanan}>
-          <ThemePaletteButton />
           <ThemeSwitchButton />
           <Link
             href="/profil/saya"

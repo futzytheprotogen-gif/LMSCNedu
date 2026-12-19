@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { hitungAktivitasBaru } from "@/lib/notifikasiSiswa";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 const WARNA_PRIMARY = "var(--cn-primary)";
 
@@ -37,7 +38,7 @@ const LABEL_TIPE: Record<AktivitasRingkas["tipe"], string> = {
   ASESMEN: "Asesmen",
 };
 
-// Variasi warna kelas mengikuti palet CN Edu: blue, navy, dan coral.
+// Variasi warna kelas menggunakan token palet aktif.
 const GRADIENTS = [
   "linear-gradient(135deg, var(--cn-primary) 0%, var(--cn-primary-dark) 100%)",
   "linear-gradient(135deg, var(--cn-primary) 0%, var(--cn-navy) 100%)",
@@ -170,17 +171,7 @@ export default function HalamanKelasSiswa() {
         )}
 
         {sedangMuat ? (
-          <div style={styles.grid}>
-            {[1, 2, 3].map((n) => (
-              <div key={n} style={styles.skeletonCard}>
-                <div style={styles.skeletonHeader} />
-                <div style={styles.skeletonBody}>
-                  <div style={styles.skeletonLine} />
-                  <div style={{ ...styles.skeletonLine, width: "60%" }} />
-                </div>
-              </div>
-            ))}
-          </div>
+          <ArcadeLoader mode="inline" label="Memuat kelas" />
         ) : error ? (
           <div style={styles.errorBox}>
             <span>⚠️</span>

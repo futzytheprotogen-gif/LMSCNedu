@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import EmptyStateFox from "@/components/EmptyStateFox";
 import UiIcon from "@/components/UiIcon";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 type Periode = "semua" | "30hari" | "semester1" | "semester2" | "rentang";
@@ -324,9 +325,7 @@ export default function HalamanRekapNilai() {
       {errorEkspor && <p className={styles.exportError} role="alert">{errorEkspor}</p>}
 
       {sedangMuat ? (
-        <div className={styles.classList} aria-label="Memuat rekap nilai">
-          {[0, 1, 2].map((item) => <div className={styles.classSkeleton} key={item} />)}
-        </div>
+        <ArcadeLoader mode="inline" label="Memuat rekap nilai" />
       ) : error ? (
         <section className={styles.errorState} role="alert">
           <span><UiIcon className={styles.stateGlyph} name="info" /></span>

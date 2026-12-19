@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import { useAppNotice } from "@/components/AppNoticeProvider";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import { urlFilePrivat } from "@/lib/file-url";
 import { unggahFileDariBrowser } from "@/lib/upload-client";
 import responsive from "./page.module.css";
@@ -632,7 +633,7 @@ export default function HalamanTugasGuru() {
         </section>
 
         {sedangMuat ? (
-          <LoadingState />
+          <ArcadeLoader mode="inline" label="Memuat tugas" />
         ) : (
           <>
             {/* HASIL FILTER */}
@@ -1121,10 +1122,7 @@ export default function HalamanTugasGuru() {
             </div>
 
             {sedangMuatPengumpulan ? (
-              <div style={styles.submissionLoading}>
-                <div style={styles.spinner} />
-                <p>Memuat data pengumpulan...</p>
-              </div>
+              <ArcadeLoader mode="inline" label="Memuat data pengumpulan" />
             ) : errorPengumpulan ? (
               <div style={styles.submissionError}>
                 <div style={styles.errorIcon}>!</div>
@@ -1731,24 +1729,6 @@ function EmptyState({
 /* =========================================================
    LOADING
 ========================================================= */
-
-function LoadingState() {
-  return (
-    <div style={styles.loadingList}>
-      {[1, 2, 3].map((item) => (
-        <div key={item} style={styles.loadingCard}>
-          <div style={styles.loadingIcon} />
-
-          <div style={styles.loadingContent}>
-            <div style={styles.loadingLineLarge} />
-            <div style={styles.loadingLine} />
-            <div style={styles.loadingLineSmall} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /* =========================================================
    STYLES

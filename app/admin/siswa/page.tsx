@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import { useAppNotice } from "@/components/AppNoticeProvider";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 interface SiswaApi {
@@ -369,10 +370,7 @@ export default function HalamanDaftarSiswa() {
 
       {/* LOADING */}
       {sedangMuat && (
-        <div className={styles.loadingCard}>
-          <div className={styles.spinner} />
-          <span>Memuat data siswa...</span>
-        </div>
+        <ArcadeLoader mode="inline" label="Memuat data siswa" />
       )}
 
       {/* ROMBEL */}

@@ -127,7 +127,7 @@
 :global(:root[data-theme="light"]) .header p, :global(:root[data-theme="light"]) .formHeading > span, :global(:root[data-theme="light"]) .identity small, :global(:root[data-theme="light"]) .date, :global(:root[data-theme="light"]) .empty, :global(:root[data-theme="light"]) .footnote { color: var(--master-muted) !important; }
 :global(:root[data-theme="light"]) .breadcrumb, :global(:root[data-theme="light"]) .formHeading > div > span, :global(:root[data-theme="light"]) .listTop > div > span { color: var(--master-muted); }
 :global(:root[data-theme="light"]) .masterRole { color: #7957a9; }
-:global(:root[data-theme="light"]) .formGrid input, :global(:root[data-theme="light"]) .formGrid select, :global(:root[data-theme="light"]) .roleSelect, :global(:root[data-theme="light"]) .search { border-color: var(--master-line); background: #fff; }
+:global(:root[data-theme="light"]) .formGrid input, :global(:root[data-theme="light"]) .formGrid select, :global(:root[data-theme="light"]) .roleSelect, :global(:root[data-theme="light"]) .search { border-color: var(--master-line); background: var(--master-surface); }
 :global(:root[data-theme="light"]) .tableWrap th { color: var(--master-muted); background: var(--master-panel); }
 :global(:root[data-theme="light"]) .identity strong { color: var(--master-text); }
 :global(:root[data-theme="light"]) .updateButton { border-color: var(--master-line); color: var(--master-text); background: var(--master-surface); }

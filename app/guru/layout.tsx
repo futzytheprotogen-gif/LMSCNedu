@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
-import ThemePaletteButton from "@/components/ThemePaletteButton";
 import ThemeSwitchButton from "@/components/ThemeSwitchButton";
 import BrandMark from "@/components/BrandMark";
 import UiIcon, { type UiIconName } from "@/components/UiIcon";
@@ -30,9 +29,16 @@ export default function LayoutGuru({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let masihAktif = true;
+    const controller = new AbortController();
+    const batalkanPermintaan = () => controller.abort();
+    window.addEventListener("pagehide", batalkanPermintaan, { once: true });
+
     async function muatNamaPengguna() {
       try {
-        const response = await fetch("/api/sesi", { cache: "no-store" });
+        const response = await fetch("/api/sesi", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
         const hasil = await response.json();
         if (!response.ok) throw new Error(hasil.pesan ?? "Gagal memuat nama akun.");
         if (typeof hasil.data?.nama !== "string" || !hasil.data.nama.trim()) {
@@ -40,12 +46,18 @@ export default function LayoutGuru({ children }: { children: ReactNode }) {
         }
         if (masihAktif) setNamaPengguna(hasil.data.nama.trim());
       } catch (error) {
-        console.error("Gagal memuat identitas Guru:", error);
+        if (!controller.signal.aborted) {
+          console.error("Gagal memuat identitas Guru:", error);
+        }
       }
     }
 
     void muatNamaPengguna();
-    return () => { masihAktif = false; };
+    return () => {
+      masihAktif = false;
+      window.removeEventListener("pagehide", batalkanPermintaan);
+      controller.abort();
+    };
   }, []);
 
   async function handleLogout() {
@@ -79,7 +91,6 @@ export default function LayoutGuru({ children }: { children: ReactNode }) {
           <span style={estilo.namaBrandText}>CN Edu{namaPengguna ? ` — ${namaPengguna}` : ""}</span>
         </Link>
         <div style={estilo.navKanan}>
-          <ThemePaletteButton />
           <ThemeSwitchButton />
           <Link href="/profil/saya" style={estilo.tombolProfil}>
             Profil

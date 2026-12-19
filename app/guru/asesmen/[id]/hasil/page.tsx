@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import type { JenisPeringatanAsesmen } from "@/lib/asesmenIntegrity";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 interface SoalHasil {
@@ -122,7 +123,7 @@ export default function HasilAsesmenGuru() {
       <div className={styles.container}>
         <BackAction as="link" href={`/guru/asesmen/${params.id}`}>Kembali ke asesmen</BackAction>
         {sedangMuat ? (
-          <div className={styles.state} role="status">Memuat hasil asesmen...</div>
+          <ArcadeLoader mode="inline" label="Memuat hasil asesmen" />
         ) : error && !hasil ? (
           <div className={styles.stateError} role="alert"><p>{error}</p><button onClick={muat}>Coba lagi</button></div>
         ) : hasil ? (

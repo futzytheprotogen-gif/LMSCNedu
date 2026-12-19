@@ -11,6 +11,7 @@ import { urlFilePrivat } from "@/lib/file-url";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import { useAppNotice } from "@/components/AppNoticeProvider";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 /* ==========================================================================
@@ -891,27 +892,7 @@ export default function HalamanDetailKelas() {
   ========================================================================== */
 
   if (sedangMuat) {
-    return (
-      <div className={styles.loadingPage}>
-        <div className={styles.loadingBox}>
-          <div
-            className={
-              styles.loadingSpinner
-            }
-          />
-
-          <div>
-            <strong>
-              Memuat detail kelas
-            </strong>
-
-            <span>
-              Mohon tunggu sebentar...
-            </span>
-          </div>
-        </div>
-      </div>
-    );
+    return <ArcadeLoader mode="inline" label="Memuat detail kelas" />;
   }
 
   /* ==========================================================================

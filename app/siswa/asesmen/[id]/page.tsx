@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { useParams, useRouter } from "next/navigation";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import {
   bacaCatatanIntegritas,
   hapusCatatanIntegritas,
@@ -302,7 +303,7 @@ export default function DetailAsesmenSiswa() {
     };
   }, [asesmen]);
 
-  if (sedangMuat) return <div className={styles.state} role="status">Memuat asesmen...</div>;
+  if (sedangMuat) return <ArcadeLoader mode="inline" label="Memuat asesmen" />;
   if (error && !asesmen) {
     return (
       <main className={styles.container}>

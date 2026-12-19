@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 type RoleKelola = "ADMIN" | "KEPSEK" | "KURIKULUM" | "MASTER_ADMIN";
@@ -216,7 +217,7 @@ export default function KelolaAdministrator() {
           <div><span>02 / ACCESS DIRECTORY</span><h2>Daftar administrator <b>{akun.length}</b></h2></div>
           <label className={styles.search}><span aria-hidden="true">⌕</span><input onChange={(event) => setPencarian(event.target.value)} placeholder="Cari nama, email, atau role" value={pencarian} /></label>
         </div>
-        {memuat ? <div className={styles.empty}>Memuat akun administrator…</div> : akunTerfilter.length ? (
+        {memuat ? <ArcadeLoader mode="inline" label="Memuat akun administrator" /> : akunTerfilter.length ? (
           <div className={styles.tableWrap}>
             <table>
               <thead><tr><th>Administrator</th><th>Role</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>

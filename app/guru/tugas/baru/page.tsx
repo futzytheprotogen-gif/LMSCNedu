@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { unggahFileDariBrowser } from "@/lib/upload-client";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 const WARNA = {
   primary: "var(--cn-primary)",
@@ -23,7 +24,7 @@ const WARNA = {
 
 export default function HalamanBuatTugasCepat() {
   return (
-    <Suspense fallback={<div style={{ padding: "32px 20px", color: "var(--cn-muted)" }}>Memuat formulir tugas...</div>}>
+    <Suspense fallback={<ArcadeLoader mode="inline" label="Memuat formulir tugas" />}>
       <FormBuatTugas />
     </Suspense>
   );

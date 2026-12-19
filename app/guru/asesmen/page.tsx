@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppNotice } from "@/components/AppNoticeProvider";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import responsive from "./page.module.css";
 
 const WARNA = {
@@ -264,10 +265,7 @@ export default function HalamanAsesmenGuru() {
       ====================================================== */}
 
       {sedangMuat ? (
-        <div style={estilo.loading}>
-          <div style={estilo.loadingIcon}>⟳</div>
-          <p>Memuat asesmen...</p>
-        </div>
+        <ArcadeLoader mode="inline" label="Memuat asesmen" />
       ) : (
         <>
           <div style={estilo.headerDaftar}>

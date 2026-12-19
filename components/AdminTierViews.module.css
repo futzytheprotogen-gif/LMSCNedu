@@ -45,8 +45,8 @@
 .empty strong { color: var(--cn-navy); font-size: 14px; }
 .empty p { margin: 0; }
 .skeletonGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; }
-.skeleton { display: grid; min-height: 184px; align-content: start; gap: 12px; padding: 16px; border: 1px solid #e6edf5; border-radius: 15px; background: #fff; }
-.skeleton i, .skeleton b { display: block; border-radius: 7px; background: linear-gradient(90deg, #edf3f8 25%, #f8fbfe 45%, #edf3f8 65%); background-size: 240% 100%; animation: shimmer 1.3s linear infinite; }
+.skeleton { display: grid; min-height: 184px; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--cn-line); border-radius: 15px; background: var(--cn-surface); }
+.skeleton i, .skeleton b { display: block; border-radius: 7px; background: linear-gradient(90deg, var(--cn-tint) 25%, var(--cn-surface) 45%, var(--cn-tint) 65%); background-size: 240% 100%; animation: shimmer 1.3s linear infinite; }
 .skeleton i { width: 48px; height: 48px; border-radius: 12px; }
 .skeleton b { width: 75%; height: 12px; }
 .skeleton b:last-child { width: 54%; }

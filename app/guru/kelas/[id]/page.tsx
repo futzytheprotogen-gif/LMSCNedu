@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 const WARNA = {
   primary: "var(--cn-primary)",
@@ -267,15 +268,7 @@ export default function HalamanDetailKelasGuru() {
   ========================================================= */
 
   if (sedangMuat) {
-    return (
-      <div style={style.loadingPage}>
-        <div style={style.loadingCircle} />
-
-        <p style={style.loadingText}>
-          Memuat kelas...
-        </p>
-      </div>
-    );
+    return <ArcadeLoader mode="inline" label="Memuat kelas" />;
   }
 
   /* =========================================================

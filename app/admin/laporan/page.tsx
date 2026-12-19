@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 const WARNA = {
   primary: "var(--cn-primary)",
@@ -536,10 +537,7 @@ export default function HalamanLaporan() {
             LOADING
         ====================================== */}
         {sedangMuat && (
-          <div style={estilo.loadingBox}>
-            <div style={estilo.spinner} />
-            <p>Memuat laporan...</p>
-          </div>
+          <ArcadeLoader mode="inline" label="Memuat laporan" />
         )}
 
         {/* =====================================

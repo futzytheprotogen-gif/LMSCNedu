@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import TeacherClassPerformance, { type DataPerformaGuru } from "@/components/TeacherClassPerformance";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 const WARNA = {
   primary: "var(--cn-primary)",
@@ -208,13 +209,7 @@ export default function HalamanKelasGuru() {
 
       {/* LOADING */}
       {sedangMuat && (
-        <div style={estilo.loadingContainer}>
-          <div style={estilo.loadingCircle}></div>
-
-          <p style={estilo.pesanMuat}>
-            Memuat daftar kelas...
-          </p>
-        </div>
+        <ArcadeLoader mode="inline" label="Memuat daftar kelas" />
       )}
 
       {/* EMPTY */}

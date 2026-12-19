@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 interface MapelRingkas {
   id: string;
@@ -11,7 +12,7 @@ interface MapelRingkas {
 
 export default function HalamanBuatAsesmen() {
   return (
-    <Suspense fallback={<div style={estilo.loadingState}>Memuat formulir...</div>}>
+    <Suspense fallback={<ArcadeLoader mode="inline" label="Memuat formulir asesmen" />}>
       <FormulirBuatAsesmen />
     </Suspense>
   );

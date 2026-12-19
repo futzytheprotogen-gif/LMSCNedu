@@ -17,7 +17,7 @@
   border: 1px solid var(--cn-line);
   border-left: 3px solid var(--cn-primary);
   border-radius: 9px;
-  background: #fff;
+  background: var(--cn-surface);
   box-shadow: 0 12px 30px rgb(15 23 42 / 14%);
   animation: masuk 180ms ease-out both;
   pointer-events: auto;

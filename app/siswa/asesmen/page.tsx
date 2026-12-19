@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 interface AsesmenSiswa {
@@ -109,7 +110,7 @@ export default function HalamanAsesmenSiswa() {
         </div>
 
         {sedangMuat ? (
-          <div className={styles.state} role="status">Memuat asesmen...</div>
+          <ArcadeLoader mode="inline" label="Memuat asesmen" />
         ) : error ? (
           <div className={styles.stateError} role="alert">
             <p>{error}</p>

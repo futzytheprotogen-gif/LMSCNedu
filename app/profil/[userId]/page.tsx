@@ -6,6 +6,7 @@ import Image from "next/image";
 import { urlFilePrivat } from "@/lib/file-url";
 import { unggahFileDariBrowser } from "@/lib/upload-client";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 const WARNA_PRIMARY = "var(--cn-primary)";
@@ -171,7 +172,7 @@ export default function HalamanProfil() {
     }
   }
 
-  if (sedangMuat) return <p style={estilo.pesanMuat}>Memuat profil...</p>;
+  if (sedangMuat) return <ArcadeLoader mode="inline" label="Memuat profil" />;
   if (!profil) {
     return <p style={estilo.pesanMuat}>{pesanError ?? "Profil tidak ditemukan."}</p>;
   }

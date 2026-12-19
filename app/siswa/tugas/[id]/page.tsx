@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { urlFilePrivat } from "@/lib/file-url";
 import { unggahFileDariBrowser } from "@/lib/upload-client";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 const WARNA_PRIMARY = "var(--cn-primary)";
 
@@ -102,7 +103,7 @@ export default function DetailTugasSiswa() {
   }
 
   if (sedangMuat) {
-    return <div style={styles.centerBox}>Memuat tugas...</div>;
+    return <ArcadeLoader mode="inline" label="Memuat tugas" />;
   }
 
   if (errorMuat || !tugas) {

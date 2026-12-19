@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import BrandMark from "@/components/BrandMark";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 interface DataDashboard {
@@ -156,7 +157,7 @@ export default function MasterDashboard() {
             <div><span className={styles.sectionCode}>02 / ACCESS TRAIL</span><h2>Jejak keamanan</h2></div>
             <span className={styles.auditCount}>{data?.audit.length ?? 0} EVENT</span>
           </div>
-          {memuat ? <div className={styles.empty}>Memuat catatan aktivitas…</div> : data?.audit.length ? (
+          {memuat ? <ArcadeLoader mode="inline" label="Memuat catatan aktivitas" /> : data?.audit.length ? (
             <ol className={styles.auditList}>
               {data.audit.map((event) => (
                 <li key={event.id}>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 interface RombelAkademik {
@@ -418,7 +419,7 @@ export default function HalamanDataAkademik() {
 
           <div className={styles.list}>
             {sedangMuat ? (
-              <p className={styles.state}>Memuat data jurusan...</p>
+              <ArcadeLoader mode="inline" label="Memuat data jurusan" />
             ) : data.jurusan.length === 0 ? (
               <p className={styles.state}>Belum ada data jurusan.</p>
             ) : data.jurusan.map((item) => {
@@ -517,7 +518,7 @@ export default function HalamanDataAkademik() {
 
           <div className={styles.list}>
             {sedangMuat ? (
-              <p className={styles.state}>Memuat mata pelajaran...</p>
+              <ArcadeLoader mode="inline" label="Memuat mata pelajaran" />
             ) : data.mapel.length === 0 ? (
               <p className={styles.state}>Belum ada mata pelajaran.</p>
             ) : data.mapel.map((item) => {
@@ -650,7 +651,7 @@ export default function HalamanDataAkademik() {
 
           <div className={styles.list}>
             {sedangMuat ? (
-              <p className={styles.state}>Memuat data rombel...</p>
+              <ArcadeLoader mode="inline" label="Memuat data rombel" />
             ) : data.rombel.length === 0 ? (
               <p className={styles.state}>Belum ada data rombel.</p>
             ) : data.rombel.map((item) => (

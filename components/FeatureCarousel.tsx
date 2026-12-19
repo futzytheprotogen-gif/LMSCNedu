@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import styles from "./FeatureCarousel.module.css";
 
@@ -131,8 +132,8 @@ export default function FeatureCarousel({ fitur }: { fitur: FiturCarousel[] }) {
                 <h3>{fiturAktif.judul}</h3>
                 <p>{fiturAktif.deskripsi}</p>
                 <div className={styles.controls}>
-                  <button aria-label="Fitur sebelumnya" className={styles.arrowButton} onClick={() => pindahKe(indeks - 1)} type="button">←</button>
-                  <button aria-label="Fitur berikutnya" className={styles.arrowButton} onClick={() => pindahKe(indeks + 1)} type="button">→</button>
+                  <button aria-label="Fitur sebelumnya" className={styles.arrowButton} onClick={() => pindahKe(indeks - 1)} type="button"><ChevronLeft aria-hidden="true" size={17} /></button>
+                  <button aria-label="Fitur berikutnya" className={styles.arrowButton} onClick={() => pindahKe(indeks + 1)} type="button"><ChevronRight aria-hidden="true" size={17} /></button>
                   <div className={styles.progress} aria-hidden="true"><span style={{ width: `${((indeks + 1) / fitur.length) * 100}%` }} /></div>
                 </div>
               </div>

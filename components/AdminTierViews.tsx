@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ClassMonitoringCharts from "@/components/ClassMonitoringCharts";
 import EmptyStateFox from "@/components/EmptyStateFox";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import UiIcon, { type UiIconName } from "@/components/UiIcon";
 import BackAction from "@/components/BackAction";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
@@ -67,25 +68,42 @@ function useMuat<T>(url: string): HasilMuat<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sedangMuat, setSedangMuat] = useState(true);
+  const permintaanAktif = useRef<AbortController | null>(null);
 
   const muat = useCallback(async () => {
+    permintaanAktif.current?.abort();
+    const controller = new AbortController();
+    permintaanAktif.current = controller;
     setSedangMuat(true);
     setError(null);
     try {
-      const response = await fetch(url, { cache: "no-store" });
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
       const hasil = await response.json();
       if (!response.ok) throw new Error(hasil.pesan ?? "Gagal memuat data.");
+      if (controller.signal.aborted) return;
       setData(hasil.data as T);
     } catch (tertangkap) {
-      setError(tertangkap instanceof Error ? tertangkap.message : "Tidak dapat terhubung ke server.");
+      if (!controller.signal.aborted) {
+        setError(tertangkap instanceof Error ? tertangkap.message : "Tidak dapat terhubung ke server.");
+      }
     } finally {
-      setSedangMuat(false);
+      if (permintaanAktif.current === controller) {
+        permintaanAktif.current = null;
+        setSedangMuat(false);
+      }
     }
   }, [url]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void muat(); }, 0);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      permintaanAktif.current?.abort();
+      permintaanAktif.current = null;
+    };
   }, [muat]);
 
   return { data, error, sedangMuat, muat };
@@ -125,11 +143,7 @@ function RingkasanKartu({ label, nilai, keterangan, icon, indeks }: { label: str
 
 function StatusMuat({ sedangMuat, error, muat, anak }: { sedangMuat: boolean; error: string | null; muat: () => void; anak: React.ReactNode }) {
   if (sedangMuat) {
-    return (
-      <div className={styles.skeletonGrid} aria-label="Memuat data">
-        {[0, 1, 2].map((item) => <div className={styles.skeleton} key={item}><i /><b /><b /></div>)}
-      </div>
-    );
+    return <ArcadeLoader mode="inline" label="Memuat data" />;
   }
   if (error) {
     return (

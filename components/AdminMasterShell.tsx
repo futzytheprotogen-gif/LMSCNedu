@@ -4,7 +4,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
-import ThemePaletteButton from "@/components/ThemePaletteButton";
 import ThemeSwitchButton from "@/components/ThemeSwitchButton";
 import BrandMark from "@/components/BrandMark";
 import UiIcon, { type UiIconName } from "@/components/UiIcon";
@@ -18,19 +17,9 @@ const MENU_MASTER: { label: string; href: string; icon: UiIconName }[] = [
 
 export default function AdminMasterShell({ children }: { children: ReactNode }) {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
-  const [sedangMasuk, setSedangMasuk] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
   const konfirmasi = useAppConfirm();
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(
-      () => setSedangMasuk(false),
-      prefersReducedMotion ? 120 : 1250
-    );
-    return () => window.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     if (!menuTerbuka) return;
@@ -68,27 +57,6 @@ export default function AdminMasterShell({ children }: { children: ReactNode }) 
 
   return (
     <div className={styles.shell} id="master-admin-shell">
-      {sedangMasuk && (
-        <div aria-live="polite" className={styles.bootScreen} role="status">
-          <div className={styles.bootGlow} aria-hidden="true" />
-          <div className={styles.bootContent}>
-            <span className={styles.bootEyebrow}>CN EDU <i>CONTROL SYSTEM</i></span>
-            <div aria-hidden="true" className={styles.loaderVisual}>
-              <span className={styles.loaderOrbit}><i /><b /></span>
-              <span className={styles.loaderOrbitInner} />
-              <span className={styles.bootMark}><BrandMark className={styles.bootGlyph} /></span>
-            </div>
-            <strong>Memverifikasi akses</strong>
-            <span className={styles.bootCode}>MENYIAPKAN RUANG KENDALI MASTER</span>
-            <div aria-hidden="true" className={styles.bootTrack}><i /></div>
-            <div className={styles.bootMeta}>
-              <span>SECURE SESSION</span>
-              <span>MASTER NODE <i /></span>
-            </div>
-          </div>
-          <span className={styles.bootIndex}>CN EDU / SYSTEM ACCESS</span>
-        </div>
-      )}
       <header className={styles.topbar}>
         <button
           aria-expanded={menuTerbuka}
@@ -105,7 +73,6 @@ export default function AdminMasterShell({ children }: { children: ReactNode }) 
         </Link>
         <div className={styles.topActions}>
           <span className={styles.secureBadge}><i /> ENCRYPTED SESSION</span>
-          <ThemePaletteButton />
           <ThemeSwitchButton />
           <Link className={styles.profile} href="/profil/saya">Profil</Link>
         </div>

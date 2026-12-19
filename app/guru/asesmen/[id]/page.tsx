@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
 import { useAppNotice } from "@/components/AppNoticeProvider";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 const WARNA_PRIMARY = "var(--cn-primary)";
 
@@ -435,16 +436,7 @@ export default function HalamanDetailAsesmen() {
   ========================= */
 
   if (sedangMuat) {
-    return (
-      <div style={estilo.loadingPage}>
-        <div style={estilo.loadingCard}>
-          <div style={estilo.spinner} />
-          <p style={estilo.loadingText}>
-            Memuat detail asesmen...
-          </p>
-        </div>
-      </div>
-    );
+    return <ArcadeLoader mode="inline" label="Memuat detail asesmen" />;
   }
 
   if (pesanError || !asesmen) {
@@ -1493,16 +1485,7 @@ export default function HalamanDetailAsesmen() {
             </div>
 
             {sedangMuatKelas ? (
-              <div
-                style={
-                  estilo.modalLoading
-                }
-              >
-                <div style={estilo.spinner} />
-                <span>
-                  Memuat kelas...
-                </span>
-              </div>
+              <ArcadeLoader mode="inline" label="Memuat kelas" />
             ) : kelasBelumDitambah.length ===
               0 ? (
               <div style={estilo.emptyModal}>

@@ -135,7 +135,7 @@
 :global(:root[data-theme="light"]) .live { border-color: var(--master-line); color: var(--master-muted); background: var(--master-surface); }
 :global(:root[data-theme="light"]) .status { border-color: #bfe8f0; color: #17687d; background: #e9f9fc; }
 :global(:root[data-theme="light"]) .statusPaused { border-color: #e6d2a5; color: #916516; background: #fcf7e8; }
-:global(:root[data-theme="light"]) .messageInput input { background: #fff; }
+:global(:root[data-theme="light"]) .messageInput input { background: var(--master-surface); }
 :global(:root[data-theme="light"]) .quickLink:hover { transform: translateY(-2px); background: var(--master-panel); }
 @keyframes console-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes dashboard-rise { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }

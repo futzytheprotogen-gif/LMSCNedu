@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
-import ThemePaletteButton from "@/components/ThemePaletteButton";
 import ThemeSwitchButton from "@/components/ThemeSwitchButton";
 import BrandMark from "@/components/BrandMark";
 import UiIcon, { type UiIconName } from "@/components/UiIcon";
@@ -65,7 +64,6 @@ export default function AdminTierShell({ children, role }: AdminTierShellProps) 
           <span>CN Edu <small>— {role}</small></span>
         </Link>
         <div className={styles.topbarActions}>
-          <ThemePaletteButton />
           <ThemeSwitchButton />
           <Link className={styles.profile} href="/profil/saya">Profil <span>↗</span></Link>
         </div>

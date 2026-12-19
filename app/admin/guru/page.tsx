@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import styles from "./page.module.css";
 
 interface GuruApi {
@@ -344,10 +345,7 @@ export default function HalamanDaftarGuru() {
 
       {/* CONTENT */}
       {sedangMuat ? (
-        <div className={styles.loadingState}>
-          <div className={styles.spinner} />
-          <p>Memuat data guru...</p>
-        </div>
+        <ArcadeLoader mode="inline" label="Memuat data guru" />
       ) : kelompok.length === 0 ? (
         <div className={styles.emptyState}>
           <div className={styles.emptyIcon}>G</div>

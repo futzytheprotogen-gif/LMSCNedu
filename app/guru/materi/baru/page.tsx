@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { unggahFileDariBrowser } from "@/lib/upload-client";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 
 export default function HalamanUploadMateri() {
   return (
-    <Suspense fallback={<div style={{ padding: "32px 20px", color: "var(--cn-muted)" }}>Memuat formulir materi...</div>}>
+    <Suspense fallback={<ArcadeLoader mode="inline" label="Memuat formulir materi" />}>
       <FormUploadMateri />
     </Suspense>
   );

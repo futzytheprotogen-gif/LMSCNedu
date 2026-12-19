@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppConfirm } from "@/components/ConfirmDialogProvider";
-import ThemePaletteButton from "@/components/ThemePaletteButton";
 import ThemeSwitchButton from "@/components/ThemeSwitchButton";
 import BrandMark from "@/components/BrandMark";
 import UiIcon, { type UiIconName } from "@/components/UiIcon";
@@ -46,6 +45,7 @@ export default function LayoutAdmin({
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [jumlahLaporan, setJumlahLaporan] = useState(0);
   const [masterAdmin, setMasterAdmin] = useState(false);
+  const permintaanLaporanAktif = useRef<AbortController | null>(null);
 
   const pathname = usePathname();
   const router = useRouter();
@@ -53,18 +53,26 @@ export default function LayoutAdmin({
 
   useEffect(() => {
     let masihAktif = true;
-    fetch("/api/sesi", { cache: "no-store" })
+    const controller = new AbortController();
+    const batalkanPermintaan = () => controller.abort();
+    window.addEventListener("pagehide", batalkanPermintaan, { once: true });
+
+    fetch("/api/sesi", { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) return;
         const hasil = await response.json();
         if (masihAktif) setMasterAdmin(hasil.data?.role === "MASTER_ADMIN");
       })
       .catch((error: unknown) => {
-        console.error("Gagal memeriksa role Master Admin:", error);
+        if (!controller.signal.aborted) {
+          console.error("Gagal memeriksa role Master Admin:", error);
+        }
       });
 
     return () => {
       masihAktif = false;
+      window.removeEventListener("pagehide", batalkanPermintaan);
+      controller.abort();
     };
   }, []);
 
@@ -73,17 +81,26 @@ export default function LayoutAdmin({
   // ============================================================
 
   const cekLaporanBaru = useCallback(async () => {
+    if (document.visibilityState !== "visible" || permintaanLaporanAktif.current) {
+      return;
+    }
+
+    const controller = new AbortController();
+    permintaanLaporanAktif.current = controller;
+
     try {
       const response = await fetch("/api/lupa-password", {
         method: "GET",
         cache: "no-store",
+        signal: controller.signal,
       });
 
-      if (!response.ok) {
+      if (!response.ok || controller.signal.aborted) {
         return;
       }
 
       const data = await response.json();
+      if (controller.signal.aborted) return;
 
       const daftarLaporan: DataLaporan[] = data.data ?? [];
 
@@ -96,7 +113,13 @@ export default function LayoutAdmin({
 
       setJumlahLaporan(jumlahPerluOtpManual);
     } catch (error) {
-      console.error("Gagal mengecek laporan:", error);
+      if (!controller.signal.aborted && document.visibilityState === "visible") {
+        console.error("Gagal mengecek laporan:", error);
+      }
+    } finally {
+      if (permintaanLaporanAktif.current === controller) {
+        permintaanLaporanAktif.current = null;
+      }
     }
   }, []);
 
@@ -111,18 +134,28 @@ export default function LayoutAdmin({
     const interval = setInterval(() => {
       cekLaporanBaru();
     }, 5000);
-
+    const batalkanPermintaan = () => {
+      permintaanLaporanAktif.current?.abort();
+      permintaanLaporanAktif.current = null;
+    };
     const cekSaatAktif = () => {
-      if (document.visibilityState === "visible") void cekLaporanBaru();
+      if (document.visibilityState === "visible") {
+        void cekLaporanBaru();
+      } else {
+        batalkanPermintaan();
+      }
     };
     document.addEventListener("visibilitychange", cekSaatAktif);
     window.addEventListener("focus", cekSaatAktif);
+    window.addEventListener("pagehide", batalkanPermintaan, { once: true });
 
     return () => {
       window.clearTimeout(timer);
       clearInterval(interval);
+      batalkanPermintaan();
       document.removeEventListener("visibilitychange", cekSaatAktif);
       window.removeEventListener("focus", cekSaatAktif);
+      window.removeEventListener("pagehide", batalkanPermintaan);
     };
   }, [cekLaporanBaru]);
 
@@ -193,7 +226,6 @@ export default function LayoutAdmin({
         </span>
 
         <div style={estilo.navKanan}>
-          <ThemePaletteButton />
           <ThemeSwitchButton />
           <Link href="/profil/saya" style={estilo.tombolProfil}>Profil</Link>
         </div>

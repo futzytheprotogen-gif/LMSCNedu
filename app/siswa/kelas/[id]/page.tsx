@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { hitungAktivitasBaru, tandaiSudahDilihat, type TipeAktivitasSiswa } from "@/lib/notifikasiSiswa";
 import { urlFilePrivat } from "@/lib/file-url";
 import BackAction from "@/components/BackAction";
+import ArcadeLoader from "@/components/ArcadeLoader";
 import layout from "./page.module.css";
 
 const WARNA_PRIMARY = "var(--cn-primary)";
@@ -86,7 +87,7 @@ export default function DetailKelasSiswa() {
   }
 
   if (sedangMuat) {
-    return <div style={styles.centerBox}>Memuat kelas...</div>;
+    return <ArcadeLoader mode="inline" label="Memuat kelas" />;
   }
 
   if (error || !kelas) {

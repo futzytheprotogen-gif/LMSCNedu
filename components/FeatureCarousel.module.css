@@ -1,11 +1,11 @@
-.section { width: min(1120px, 100%); margin: 0 auto; padding: 38px 24px 86px; color: var(--cn-text); }
+.section { width: min(var(--home-max-width, 1480px), 100%); margin: 0 auto; padding: 48px var(--home-gutter, 24px) 104px; color: var(--cn-text); }
 .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
 .eyebrow { color: var(--cn-primary); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
-.heading h2 { margin: 7px 0 0; color: var(--cn-text); font-family: "IBM Plex Serif", Georgia, serif; font-size: 26px; font-weight: 700; }
-.heading p { max-width: 270px; margin: 0 0 2px; color: var(--cn-muted); font-size: 12px; line-height: 1.6; }
+.heading h2 { margin: 7px 0 0; color: var(--cn-text); font-family: "IBM Plex Serif", Georgia, serif; font-size: clamp(28px, 2.5vw, 36px); font-weight: 700; }
+.heading p { max-width: 340px; margin: 0 0 2px; color: var(--cn-muted); font-size: 14px; line-height: 1.6; }
 .carousel { overflow: hidden; border: 1px solid var(--cn-line); border-radius: 12px; background: var(--cn-surface); box-shadow: 0 12px 36px rgb(var(--cn-navy-rgb) / 6%); outline: none; }
 .carousel:focus-visible { outline: 3px solid rgb(var(--cn-primary-rgb) / 24%); outline-offset: 4px; }
-.slide { display: grid; min-height: 376px; grid-template-columns: minmax(0, 1.38fr) minmax(270px, .62fr); }
+.slide { display: grid; min-height: 480px; grid-template-columns: minmax(0, 1.38fr) minmax(320px, .62fr); }
 .visual { min-width: 0; margin: 18px; overflow: hidden; border: 1px solid var(--cn-line); border-radius: 9px; background: var(--cn-bg); cursor: grab; touch-action: pan-y; user-select: none; }
 .visual:active { cursor: grabbing; }
 .visualTopbar { display: flex; height: 40px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--cn-line); background: var(--cn-surface); }
@@ -14,7 +14,7 @@
 .address { display: flex; min-width: 0; align-items: center; gap: 6px; overflow: hidden; padding: 4px 8px; border: 1px solid var(--cn-line); border-radius: 5px; color: var(--cn-muted); background: var(--cn-bg); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
 .address i, .visualFooter i { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: #1eaa70; }
 .avatar { display: grid; width: 21px; height: 21px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--cn-primary-dark); background: var(--cn-tint); font-size: 8px; font-weight: 700; }
-.workspace { display: grid; min-height: 296px; grid-template-columns: 104px minmax(0, 1fr); }
+.workspace { display: grid; min-height: 390px; grid-template-columns: 128px minmax(0, 1fr); }
 .visualNav { display: flex; flex-direction: column; gap: 5px; padding: 14px 8px 10px; border-right: 1px solid var(--cn-line); background: var(--cn-surface); color: var(--cn-muted); font-size: 8px; }
 .visualNav > span { display: flex; min-height: 27px; align-items: center; gap: 7px; padding: 0 7px; border-radius: 5px; }
 .visualNav > span b { font-weight: 500; }
@@ -41,8 +41,8 @@
 .copy { display: flex; flex-direction: column; justify-content: center; padding: 28px 24px 28px 12px; }
 .count { color: var(--cn-primary); font-family: "IBM Plex Serif", Georgia, serif; font-size: 11px; font-weight: 700; }
 .count i { padding: 0 4px; color: var(--cn-muted); font-style: normal; }
-.copy h3 { margin: 13px 0 9px; color: var(--cn-text); font-family: "IBM Plex Serif", Georgia, serif; font-size: 21px; line-height: 1.3; }
-.copy p { margin: 0; color: var(--cn-muted); font-size: 12px; line-height: 1.7; }
+.copy h3 { margin: 13px 0 9px; color: var(--cn-text); font-family: "IBM Plex Serif", Georgia, serif; font-size: clamp(24px, 2.1vw, 32px); line-height: 1.3; }
+.copy p { margin: 0; color: var(--cn-muted); font-size: 15px; line-height: 1.7; }
 .controls { display: flex; align-items: center; gap: 7px; margin-top: 22px; }
 .arrowButton { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--cn-line); border-radius: 7px; color: var(--cn-text); background: var(--cn-surface); font-size: 16px; transition: color 150ms ease, background 150ms ease, border-color 150ms ease; }
 .arrowButton:hover { border-color: var(--cn-primary); color: #fff; background: var(--cn-primary); }

@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FeatureCarousel from "@/components/FeatureCarousel";
-import LandingFoxScene from "@/components/LandingFoxScene";
 import LandingDashboardPreview from "@/components/LandingDashboardPreview";
+import LandingAnimations from "@/components/LandingAnimations";
 import ThemeSelector from "@/components/ThemeSelector";
 import BrandMark from "@/components/BrandMark";
 import UiIcon from "@/components/UiIcon";
+import AnimatedCard from "@/components/AnimatedCard";
+import { Card, CardTitle } from "@/components/ui/card";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
+import {
+  BarChart3,
+  BookOpen,
+  Eye,
+  GraduationCap,
+  ShieldCheck,
+  ArrowUpRight,
+} from "lucide-react";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -39,27 +50,27 @@ const FITUR = [
 
 const ROLE = [
   {
-    inisial: "A",
+    ikon: ShieldCheck,
     nama: "Admin",
     deskripsi: "Mengelola akun, kelas, dan menangani laporan lupa password.",
   },
   {
-    inisial: "K",
+    ikon: Eye,
     nama: "Kepala Sekolah",
     deskripsi: "Memantau seluruh kelas dan nilai tanpa perlu mengubah data apa pun.",
   },
   {
-    inisial: "U",
+    ikon: BarChart3,
     nama: "Kurikulum",
     deskripsi: "Meninjau asesmen dan capaian akademik di semua jurusan.",
   },
   {
-    inisial: "G",
+    ikon: BookOpen,
     nama: "Guru",
     deskripsi: "Membuat materi, tugas, dan asesmen untuk kelas yang diampu.",
   },
   {
-    inisial: "S",
+    ikon: GraduationCap,
     nama: "Siswa",
     deskripsi: "Belajar, mengerjakan tugas, dan melihat pengumuman kelas.",
   },
@@ -69,7 +80,8 @@ const JURUSAN = ["DKV", "TJKT", "PPLG", "Pemasaran", "MPLB"];
 
 export default function HalamanBeranda() {
   return (
-    <div className={styles.wadah}>
+    <div className={styles.wadah} data-home-page>
+      <LandingAnimations />
       {/* Toggle nav mobile murni CSS, tanpa JS */}
       <input type="checkbox" id="nav-toggle" className={styles.navToggleInput} />
 
@@ -86,7 +98,7 @@ export default function HalamanBeranda() {
           <div className={styles.navActions}>
             <div className={styles.desktopTheme}><ThemeSelector /></div>
             <Link href="/login" className={styles.tombolMasukKecil}>
-              Masuk
+              Masuk <ArrowUpRight aria-hidden="true" size={15} />
             </Link>
             <label htmlFor="nav-toggle" className={styles.hamburger} aria-label="Buka menu">
               <span />
@@ -107,41 +119,30 @@ export default function HalamanBeranda() {
 
       {/* ---- HERO ---- */}
       <section className={styles.hero}>
-        <div className={styles.heroTeks}>
-          <h1 className={styles.heroJudul}>CN Edu</h1>
+        <div className={styles.heroTeks} data-home-hero-copy>
+          <span className={styles.heroEyebrow}>PLATFORM BELAJAR TERPADU SMK</span>
+          <h1 className={styles.heroJudul}>
+            <span>Belajar lebih terarah.</span>
+            <span>Bersama CN Edu.</span>
+          </h1>
           <p className={styles.heroSub}>
             Ruang belajar terpadu untuk kelas, materi, asesmen, tugas, dan hasil
             belajar seluruh sekolah.
           </p>
           <div className={styles.heroTombol}>
-            <Link href="/login" className={styles.tombolUtama}>
-              Masuk ke akun
-            </Link>
+            <ShimmerButton href="/login">Masuk ke akun</ShimmerButton>
             <a href="#fitur" className={styles.tombolSekunder}>
               Lihat fitur
             </a>
           </div>
         </div>
 
-        <div className={styles.heroSceneWrap}>
-          <div className={styles.heroSceneOrbit} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          <LandingFoxScene />
-          <div className={styles.heroSignal}>
-            <BrandMark className={styles.heroSignalMark} />
-            <span><strong>CN EDU</strong><small>RUANG BELAJAR TERPADU</small></span>
-            <i aria-hidden="true" />
-          </div>
-        </div>
       </section>
 
       <LandingDashboardPreview />
 
       {/* ---- STATS ---- */}
-      <section className={styles.statsWadah}>
+      <section className={styles.statsWadah} data-home-reveal>
         <div className={styles.stats}>
           <div className={styles.statItem}>
             <span className={styles.statAngka}>5</span>
@@ -159,7 +160,7 @@ export default function HalamanBeranda() {
       </section>
 
       {/* ---- APA ITU ---- */}
-      <section className={styles.tentang}>
+      <section className={styles.tentang} data-home-reveal>
         <h2 className={styles.judulSeksi}>
           Materi, tugas, dan nilai sering tercecer di tempat berbeda-beda.
         </h2>
@@ -173,10 +174,10 @@ export default function HalamanBeranda() {
       </section>
 
       {/* ---- FITUR ---- */}
-      <div id="fitur"><FeatureCarousel fitur={FITUR} /></div>
+      <div id="fitur" data-home-reveal><FeatureCarousel fitur={FITUR} /></div>
 
       {/* ---- ROLE ---- */}
-      <section className={styles.roleSeksi} id="role">
+      <section className={styles.roleSeksi} id="role" data-home-reveal>
         <h2 className={styles.judulSeksiTerang}>Dibuat untuk semua yang terlibat</h2>
         <p className={styles.subSeksiTerang}>
           Tiap orang di sekolah dapat akses yang sesuai dengan tanggung jawabnya
@@ -184,20 +185,24 @@ export default function HalamanBeranda() {
         </p>
 
         <div className={styles.daftarRole}>
-          {ROLE.map((r) => (
-            <div key={r.nama} className={styles.kartuRole}>
-              <span className={styles.inisialRole}>{r.inisial}</span>
-              <div>
-                <h3 className={styles.namaRole}>{r.nama}</h3>
-                <p className={styles.deskripsiRole}>{r.deskripsi}</p>
-              </div>
-            </div>
+          {ROLE.map((r, index) => (
+            <AnimatedCard index={index} key={r.nama}>
+              <Card className={`${styles.kartuRole} flex-row items-start gap-4 rounded-2xl border-white/15 bg-white/5 p-5 text-white shadow-none ring-white/10 backdrop-blur-xl`}>
+                <span className={styles.inisialRole} aria-hidden="true">
+                  <r.ikon size={20} strokeWidth={1.8} />
+                </span>
+                <div>
+                  <CardTitle className={styles.namaRole}>{r.nama}</CardTitle>
+                  <p className={styles.deskripsiRole}>{r.deskripsi}</p>
+                </div>
+              </Card>
+            </AnimatedCard>
           ))}
         </div>
       </section>
 
       {/* ---- KENAPA ---- */}
-      <section className={styles.kenapa} id="kenapa">
+      <section className={styles.kenapa} id="kenapa" data-home-reveal>
         <h2 className={styles.judulSeksi}>Kenapa sekolah pindah ke CN Edu</h2>
 
         <div className={styles.perbandingan}>
@@ -223,7 +228,7 @@ export default function HalamanBeranda() {
       </section>
 
       {/* ---- JURUSAN ---- */}
-      <section className={styles.jurusanSeksi}>
+      <section className={styles.jurusanSeksi} data-home-reveal>
         <h2 className={styles.judulSeksi}>Mendukung semua jurusan di SMK</h2>
         <div className={styles.daftarJurusan}>
           {JURUSAN.map((j) => (
@@ -236,13 +241,14 @@ export default function HalamanBeranda() {
 
       {/* ---- CTA ---- */}
       <section className={styles.cta}>
-        <h2 className={styles.ctaJudul}>Siap mulai pakai CN Edu?</h2>
-        <p className={styles.ctaSub}>
-          Masuk dengan akun yang sudah didaftarkan admin sekolah kamu.
-        </p>
-        <Link href="/login" className={styles.tombolUtama}>
-          Masuk sekarang
-        </Link>
+        <div className={styles.ctaCard} data-home-reveal>
+          <span className={styles.heroEyebrow}>MULAI DARI SATU LANGKAH</span>
+          <h2 className={styles.ctaJudul}>Siap belajar lebih terarah?</h2>
+          <p className={styles.ctaSub}>
+            Masuk dengan akun yang sudah didaftarkan admin sekolah kamu.
+          </p>
+          <ShimmerButton href="/login">Masuk sekarang</ShimmerButton>
+        </div>
       </section>
 
     </div>
